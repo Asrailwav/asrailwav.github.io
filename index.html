@@ -688,6 +688,7 @@ function startCrackle(){
 function musicStart(){
   ensureCtx();
   startCrackle();
+  try { KIT.aguja(); } catch(e){}                       // la aguja cae en el disco
   if (ytOk) {
     if (!ytStarted) { yt.seekTo(YTS.inicio || 0, true); ytStarted = true; }
     yt.setVolume(100); yt.unMute(); yt.setPlaybackRate(1); yt.playVideo();
@@ -696,10 +697,7 @@ function musicStart(){
   if (song) {
     hookAnalyser();
     if (!songStarted) { songStarted = true; seekInicio(); }
-    KIT.aguja();                                          // la aguja cae en el disco
-    const id = ++rampa, t0 = performance.now(); song.playbackRate = .35;   // arranca como un tocadiscos
-    (function subir(){ if (id !== rampa) return; const k = Math.min(1, (performance.now() - t0) / 380);
-      song.playbackRate = .35 + .65 * k; if (k < 1) requestAnimationFrame(subir); })();
+    song.playbackRate = 1;
     song.play().catch(() => { song = null; if (playing) startBeat(); });   // si falla, usa el beat demo
     return;
   }
@@ -711,17 +709,22 @@ function startBeat(){
   beatTimer = setInterval(schedule, 25); schedule();
 }
 let rampa = 0;
+// Frenado: la canción se pausa al instante y, aparte, suena una copia que baja de velocidad (no toca la canción → seguro en iPhone)
+function frenado(){
+  try {
+    const b = bufListo(pista); if (!b || !ctx) return;
+    const src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime, d = .6;
+    src.buffer = b.fwd;
+    src.playbackRate.setValueAtTime(1, t); src.playbackRate.linearRampToValueAtTime(.06, t + d);
+    g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + d * .6); g.gain.linearRampToValueAtTime(0, t + d);
+    src.connect(g).connect(analyser || ctx.destination);
+    src.start(t, Math.max(0, Math.min(b.dur - 1, song.currentTime || 0))); src.stop(t + d + .05);
+  } catch(e){}
+}
 function musicStop(){
   if (ytOk) yt.pauseVideo();
-  if (song && !song.paused && !scrubbing) {             // se frena como un tocadiscos al apagarlo
-    const id = ++rampa, t0 = performance.now();
-    (function bajar(){
-      if (id !== rampa) return;
-      const k = Math.min(1, (performance.now() - t0) / 550);
-      if (k < 1) { song.playbackRate = Math.max(.1, 1 - k * .9); requestAnimationFrame(bajar); }
-      else { song.pause(); song.playbackRate = 1; }
-    })();
-  } else if (song) song.pause();
+  if (song && !song.paused && !scrubbing) frenado();    // sonido de tocadiscos frenándose
+  if (song) song.pause();
   clearInterval(beatTimer); beatTimer = null;
   if (crackle) { try { crackle.stop(); } catch(e){} crackle = null; }
 }
