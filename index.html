@@ -39,10 +39,13 @@ const PERFIL = {
   velocidadBanda: 40,   // qué tan rápido corre la banda (más bajo = más lento). Antes iba a ~200.
   foto:    "portada.jpg",   // imagen del centro del disco (la portada del álbum)
 
-  // 🎵 Canción del tocadiscos: el .mp3 que está junto a index.html y el segundo en el que empieza.
-  //    Si lo dejas vacío ("") o no encuentra el archivo, suena un beat de demo.
-  cancion: "cancion.mp3",
-  inicioCancion: 15,
+  // 🎵 Lo que suena en el tocadiscos, en orden (al terminar la última vuelve a la primera).
+  //    archivo = el .mp3 junto a index.html · inicio = segundo en el que empieza.
+  //    Si no encuentra los archivos, suena un beat de demo.
+  canciones: [
+    { titulo: "FUNDAMENTORS · Intro mix", archivo: "intro-mix.mp3",       inicio: 0 },
+    { titulo: "El último baile",          archivo: "el-ultimo-baile.mp3", inicio: 0 }
+  ],
 
   // (Opcional) Usar una canción de YouTube en lugar del .mp3:
   //    cancionYoutube: { id: "7ePpbq5x2Xk", inicio: 15 },
@@ -141,7 +144,7 @@ const PERFIL = {
   .label{position:absolute;inset:22%;border-radius:50%;overflow:hidden;background:#000 center/cover;
     box-shadow:0 0 0 1px #2a2b2e, 0 0 0 5px #0b0b0c, 0 0 0 6px #2a2b2e}
   .hole{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 1px #333}
-  .hint{position:absolute;bottom:-22px;font-size:10px;color:var(--muted);letter-spacing:2px;opacity:.7}
+  .hint{position:absolute;bottom:-22px;font-size:10px;color:var(--muted);letter-spacing:2px;opacity:.7;white-space:nowrap}
   /* brazo */
   .arm{position:absolute;right:calc(-18px * var(--k));top:calc(-6px * var(--k));width:calc(90px * var(--k));height:calc(120px * var(--k));
     pointer-events:none;transform-origin:calc(78px * var(--k)) calc(14px * var(--k));
@@ -561,10 +564,21 @@ function hookAnalyser(){
     freq = new Uint8Array(analyser.frequencyBinCount); wave = new Uint8Array(analyser.fftSize);
   } catch(e) { analyser = null; }
 }
-if (PERFIL.cancion) {
-  song = new Audio(PERFIL.cancion);
+// Lista del tocadiscos: intro mix -> canción completa -> vuelve a empezar
+const LISTA = (PERFIL.canciones || []).filter(c => c && c.archivo);
+let pista = 0;
+function seekInicio(){
+  const go = () => { try { song.currentTime = LISTA[pista].inicio || 0; } catch(e){} };
+  if (song.readyState >= 1) go(); else song.addEventListener("loadedmetadata", go, { once:true });
+}
+function hintSonando(){ if (playing && LISTA[pista]) $("hint").textContent = "♪ " + LISTA[pista].titulo.toUpperCase(); }
+if (LISTA.length) {
+  song = new Audio(LISTA[0].archivo);
   song.preload = "auto"; song.preservesPitch = false;
-  song.addEventListener("ended", () => { song.currentTime = PERFIL.inicioCancion || 0; song.play(); });  // vuelve a empezar
+  song.addEventListener("ended", () => {                 // pasa a la siguiente
+    pista = (pista + 1) % LISTA.length;
+    song.src = LISTA[pista].archivo; seekInicio(); song.play(); hintSonando();
+  });
   song.addEventListener("canplay", () => songOk = true, { once:true });
   song.addEventListener("error", () => { songOk = false; song = null; });
 }
@@ -652,11 +666,7 @@ function musicStart(){
   }
   if (song) {
     hookAnalyser();
-    if (!songStarted) {
-      songStarted = true;
-      const go = () => { try { song.currentTime = PERFIL.inicioCancion || 0; } catch(e){} };
-      if (song.readyState >= 1) go(); else song.addEventListener("loadedmetadata", go, { once:true });
-    }
+    if (!songStarted) { songStarted = true; seekInicio(); }
     song.playbackRate = 1;
     song.play().catch(() => { song = null; if (playing) startBeat(); });   // si falla, usa el beat demo
     return;
@@ -730,6 +740,7 @@ function setPlaying(p){
   playing = p; target = p ? 3.2 : 0.35; deck.classList.toggle("playing", p);
   if (p) { setSound(true); musicStart(); } else musicStop();
   $("hint").textContent = p ? "SONANDO… TOCA PARA PAUSAR" : "TOCA / ARRASTRA EL DISCO";
+  if (p) setTimeout(hintSonando, 1600);
   energy = p ? 1 : energy;
 }
 const centerAngle = e => { const r = vinyl.getBoundingClientRect();
