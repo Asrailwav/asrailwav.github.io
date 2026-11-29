@@ -504,35 +504,55 @@ const reduce = false;
 
 /* ---------- Sonido (apagado por defecto) ---------- */
 let ctx = null, soundOn = false;
-const SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25]; // pentatónica menor de La
-function note(i, dur = .35, vol = .08, type = "triangle"){
-  if(!soundOn || !ctx) return;
-  const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-  o.type = type; o.frequency.value = SCALE[i % SCALE.length];
-  f.type = "lowpass"; f.frequency.value = 1800;
-  g.gain.setValueAtTime(0, ctx.currentTime);
-  g.gain.linearRampToValueAtTime(vol, ctx.currentTime + .01);
-  g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + dur);
-  o.connect(f).connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+/* Kit de batería de rap (boom-bap), hecho con sonido sintetizado. Suena solo con "SONIDO: ON". */
+let _noise = null;
+function ruido(){
+  if (_noise) return _noise;
+  _noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const d = _noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return _noise;
 }
-// Sonidos de papel y tijera (solo con el sonido encendido)
-function papel(pitch = 1){
-  if (!soundOn || !ctx) return;
-  const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
-  const b = ctx.createBuffer(1, ctx.sampleRate * .18, ctx.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .3 ? 1 : .25);
-  n.buffer = b; f.type = "bandpass"; f.frequency.value = 2400 * pitch; f.Q.value = .8;
-  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
-  n.connect(f).connect(g).connect(ctx.destination); n.start(t);
+function salida(){ if (!KIT._bus) { const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 4; c.connect(ctx.destination); KIT._bus = c; } return KIT._bus; }
+function nz(t, dur, type, freq, q, vol, attack = .002){
+  const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  n.buffer = ruido(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(f).connect(g).connect(salida()); n.start(t, Math.random() * .5); n.stop(t + dur + .02);
 }
-function tijera(){
-  if (!soundOn || !ctx) return;
-  [0, .055].forEach((dt, j) => {
-    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + dt;
-    o.type = "square"; o.frequency.setValueAtTime(j ? 2600 : 3400, t); o.frequency.exponentialRampToValueAtTime(900, t + .03);
-    g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .04);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .05);
-  });
+function tono(t, f0, f1, dur, vol, type = "sine", fall = .05){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + fall);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(salida()); o.start(t); o.stop(t + dur + .02);
+}
+const KIT = {
+  kick (v = 1, t = ctx.currentTime){ tono(t, 150, 46, .42, .9 * v, "sine", .11); nz(t, .02, "lowpass", 3000, .7, .25 * v); },
+  snare(v = 1, t = ctx.currentTime){ nz(t, .2, "bandpass", 1900, .9, .55 * v); tono(t, 210, 160, .12, .3 * v, "triangle", .06); },
+  hat  (v = 1, t = ctx.currentTime, abierto = false){ nz(t, abierto ? .22 : .045, "highpass", 8200, .7, .22 * v); },
+  clap (v = 1, t = ctx.currentTime){ [0, .011, .022].forEach(d => nz(t + d, .03, "bandpass", 1500, 1.4, .4 * v)); nz(t + .033, .16, "bandpass", 1400, 1.1, .32 * v); },
+  rim  (v = 1, t = ctx.currentTime){ tono(t, 1750, 1650, .035, .22 * v, "square", .01); tono(t, 480, 470, .05, .25 * v, "triangle", .01); },
+  b808 (v = 1, t = ctx.currentTime, f = 49){ tono(t, f * 1.8, f, .95, .8 * v, "sine", .06); },
+  // scratch corto: ruido filtrado que barre de tono (arriba = adelante, abajo = atrás)
+  zip  (dir = 1, v = 1, t = ctx.currentTime, dur = .11){
+    const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), o = ctx.createOscillator(), og = ctx.createGain();
+    n.buffer = ruido(); f.type = "bandpass"; f.Q.value = 5;
+    const a = dir > 0 ? 700 : 2600, b = dir > 0 ? 2600 : 600;
+    f.frequency.setValueAtTime(a, t); f.frequency.exponentialRampToValueAtTime(b, t + dur);
+    o.type = "sawtooth"; o.frequency.setValueAtTime(a / 6, t); o.frequency.exponentialRampToValueAtTime(b / 6, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5 * v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.12 * v, t + .01); og.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    n.connect(f).connect(g).connect(salida()); o.connect(og).connect(f);
+    n.start(t, Math.random() * .5); n.stop(t + dur + .02); o.start(t); o.stop(t + dur + .02);
+  },
+  // aguja que cae en el vinilo
+  aguja(t = ctx.currentTime){ nz(t, .05, "highpass", 2500, .7, .35); for (let i = 0; i < 7; i++) nz(t + .06 + Math.random() * .4, .012, "highpass", 3000, .7, .12); }
+};
+// toca un sonido del kit solo si el sonido está encendido
+function golpe(nombre, ...a){ if (soundOn && ctx) KIT[nombre](...a); }
+// "boom-bap": pequeño ritmo de 2 tiempos
+function boomBap(){
+  if (!soundOn || !ctx) return; const t = ctx.currentTime, b = 60 / 88;
+  KIT.aguja(t); KIT.kick(1, t + .12); KIT.hat(.7, t + .12 + b / 2); KIT.snare(1, t + .12 + b); KIT.hat(.7, t + .12 + b * 1.5);
 }
 function ensureCtx(){
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -547,7 +567,7 @@ function setSound(on){
 }
 $("sound").addEventListener("click", () => {
   setSound(!soundOn);
-  if (soundOn) { note(0); setTimeout(() => note(2), 90); setTimeout(() => note(4), 180); }
+  if (soundOn) boomBap();
   else if (playing) setPlaying(false);
 });
 
@@ -676,7 +696,10 @@ function musicStart(){
   if (song) {
     hookAnalyser();
     if (!songStarted) { songStarted = true; seekInicio(); }
-    song.playbackRate = 1;
+    KIT.aguja();                                          // la aguja cae en el disco
+    const id = ++rampa, t0 = performance.now(); song.playbackRate = .35;   // arranca como un tocadiscos
+    (function subir(){ if (id !== rampa) return; const k = Math.min(1, (performance.now() - t0) / 380);
+      song.playbackRate = .35 + .65 * k; if (k < 1) requestAnimationFrame(subir); })();
     song.play().catch(() => { song = null; if (playing) startBeat(); });   // si falla, usa el beat demo
     return;
   }
@@ -687,9 +710,18 @@ function startBeat(){
   step = 0; nextT = ctx.currentTime + .05;
   beatTimer = setInterval(schedule, 25); schedule();
 }
+let rampa = 0;
 function musicStop(){
   if (ytOk) yt.pauseVideo();
-  if (song) song.pause();
+  if (song && !song.paused && !scrubbing) {             // se frena como un tocadiscos al apagarlo
+    const id = ++rampa, t0 = performance.now();
+    (function bajar(){
+      if (id !== rampa) return;
+      const k = Math.min(1, (performance.now() - t0) / 550);
+      if (k < 1) { song.playbackRate = Math.max(.1, 1 - k * .9); requestAnimationFrame(bajar); }
+      else { song.pause(); song.playbackRate = 1; }
+    })();
+  } else if (song) song.pause();
   clearInterval(beatTimer); beatTimer = null;
   if (crackle) { try { crackle.stop(); } catch(e){} crackle = null; }
 }
@@ -723,11 +755,13 @@ mqSpeed(); addEventListener("resize", mqSpeed);
 if (document.fonts) document.fonts.ready.then(mqSpeed);
 $("footer").textContent = "© " + new Date().getFullYear() + " " + PERFIL.usuario.toUpperCase() + " — TODOS LOS DERECHOS RESERVADOS";
 
-// Letras: al pasar el dedo/mouse se levantan con sonido de papel; al tocar el nombre se vuelven a recortar todas
+// Letras = pads de batería: pasar el dedo por A-S-R-A-I-L toca un ritmo (bombo, hat, caja, bombo, hat, aplauso).
+// Al tocar el nombre, todas se vuelven a recortar con un redoble y un scratch.
+const PADS = ["kick", "hat", "snare", "kick", "hat", "clap"];
 h1.querySelectorAll("span").forEach((s, i) => {
   s.addEventListener("pointerenter", () => {
     s.style.transform = "translateY(-14px) rotate(" + (Math.random() * 24 - 12) + "deg) scale(1.1)";
-    papel(.9 + i * .12); note(i + 2, .3, .045, "triangle");
+    golpe(PADS[i % PADS.length]);
     setTimeout(() => s.style.transform = "", 280);
   });
 });
@@ -736,7 +770,9 @@ function recambio(sp){ sp.classList.remove("flip", "pegar"); void sp.offsetWidth
 // "glitch" ahora = una letra se voltea y aparece recortada de otra revista
 function glitch(){ const L = h1.querySelectorAll("span"); recambio(L[Math.floor(Math.random() * L.length)]); }
 h1.addEventListener("click", () => {
-  h1.querySelectorAll("span").forEach((sp, i) => setTimeout(() => { recambio(sp); tijera(); note(i + 1, .2, .04, "square"); }, i * 70));
+  const L = h1.querySelectorAll("span");
+  L.forEach((sp, i) => setTimeout(() => { recambio(sp); golpe(i === L.length - 1 ? "clap" : "snare", .45 + i * .1); }, i * 70));
+  setTimeout(() => { golpe("zip", 1); golpe("kick"); golpe("b808", .7); }, L.length * 70 + 40);
   energy = 1.6;
 });
 setInterval(glitch, 3400);
@@ -754,11 +790,11 @@ function setPlaying(p){
 }
 const centerAngle = e => { const r = vinyl.getBoundingClientRect();
   return Math.atan2(e.clientY - (r.top + r.height/2), e.clientX - (r.left + r.width/2)) * 180 / Math.PI; };
-let moved = 0;
+let moved = 0, lastZip = 0;
 /* ---------- Disco = la canción: girarlo adelanta o regresa (y suena hacia adelante o al revés) ---------- */
 const SEG_POR_VUELTA = 5;                 // segundos de música por cada vuelta completa del disco
 const bufs = new Map();                   // canciones ya preparadas para el scratch
-let scrubbing = false, sIdx = 0, sPos = 0, lastG = 0, sPend = false;
+let scrubbing = false, sIdx = 0, sPos = 0, lastG = 0, sPend = false, sAgarre = false;
 function getBuf(i){
   if (bufs.has(i)) return bufs.get(i);
   const p = fetch(LISTA[i].archivo).then(r => r.arrayBuffer()).then(ab => ctx.decodeAudioData(ab)).then(dec => {
@@ -791,10 +827,11 @@ function grano(dt){
 }
 function scrubStart(){
   if (!playing || !song || !LISTA.length) return;
-  scrubbing = true; sIdx = pista; sPos = song.currentTime || 0; lastG = performance.now();
-  song.pause(); getBuf(sIdx);
+  scrubbing = true; sIdx = pista; sPos = song.currentTime || 0; lastG = performance.now(); sAgarre = false;
+  getBuf(sIdx);                                          // la canción sigue hasta que de verdad gires el disco
 }
 function scrubMove(d){
+  if (!sAgarre) { if (Math.abs(d) < 1.5 && moved < 6) return; sAgarre = true; rampa++; sPos = song.currentTime || 0; song.pause(); song.playbackRate = 1; }
   const b = bufListo(sIdx); if (!b || sPend) return;
   const dt = d / 360 * SEG_POR_VUELTA;
   grano(dt); sPos += dt;
@@ -807,11 +844,11 @@ function scrubMove(d){
     else sPos = 0;
   }
   const nb = bufListo(sIdx);
-  $("hint").textContent = (dt >= 0 ? "⏩ " : "⏪ ") + mmss(Math.max(0, sPos)) + (nb ? " / " + mmss(nb.dur) : "") + " · " + LISTA[sIdx].titulo.toUpperCase();
+  $("hint").textContent = (dt >= 0 ? "ADELANTA " : "REGRESA ") + mmss(Math.max(0, sPos)) + (nb ? " / " + mmss(nb.dur) : "") + " · " + LISTA[sIdx].titulo.toUpperCase();
 }
 function scrubEnd(seguir){
   if (!scrubbing) return; scrubbing = false;
-  if (!seguir) return;
+  if (!seguir || !sAgarre) return;
   if (sIdx !== pista) { pista = sIdx; song.src = LISTA[pista].archivo; }
   const go = () => { try { song.currentTime = Math.max(0, sPos); } catch(e){} song.playbackRate = 1; song.play().catch(() => {}); };
   if (song.readyState >= 1 && song.src.endsWith(LISTA[pista].archivo)) go(); else song.addEventListener("loadedmetadata", go, { once:true });
@@ -825,7 +862,7 @@ vinyl.addEventListener("pointermove", e => {
   energy = Math.min(1.6, energy + Math.abs(d) / 40);
   if (playing && ytOk) ytRate(Math.abs(d) / 3.2);   // scratch sobre la canción de YouTube
   else if (scrubbing) scrubMove(d);                 // la canción avanza o retrocede con el disco
-  else if (Math.abs(d) > 6) note(Math.floor(Math.random() * 5), .08, .04, "sawtooth");
+  else if (Math.abs(d) > 5 && performance.now() - lastZip > 70) { lastZip = performance.now(); golpe("zip", Math.sign(d), Math.min(1, Math.abs(d) / 25)); }
 });
 function soltar(){ if (!dragging) return; dragging = false; vinyl.style.cursor = ""; scrubEnd(moved >= 6); if (playing) ytRate(1); if (moved < 6) setPlaying(!playing); }
 vinyl.addEventListener("pointerup", soltar);
@@ -1058,8 +1095,8 @@ $("links").innerHTML = activos.map((l, i) =>
   '<span class="w">' + bars() + '</span></a></li>'
 ).join("");
 document.querySelectorAll(".tracks a").forEach(a => {
-  a.addEventListener("pointerenter", () => { typeWord(activos[+a.dataset.i].texto); twI = +a.dataset.i + 1; note(+a.dataset.i + 1); energy = Math.min(1.6, energy + .5); });
-  a.addEventListener("click", () => note(+a.dataset.i + 3, .5, .1));
+  a.addEventListener("pointerenter", () => { typeWord(activos[+a.dataset.i].texto); twI = +a.dataset.i + 1; golpe(+a.dataset.i % 2 ? "rim" : "hat", .8); energy = Math.min(1.6, energy + .5); });
+  a.addEventListener("click", () => { golpe("kick"); golpe("b808", .8); });
 });
 
 /* ---------- Compartir / copiar ---------- */
