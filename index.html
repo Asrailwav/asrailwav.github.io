@@ -351,7 +351,6 @@ const PERFIL = {
   .ps-txt strong{display:block;font-size:17px;letter-spacing:-.3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ps-go{flex:none;font-size:11px;letter-spacing:1px;padding:9px 11px;border-radius:999px;background:var(--ink);color:#000;font-weight:600}
 
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tracks a{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -457,7 +456,8 @@ const ICONOS = {
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
 };
 const $ = id => document.getElementById(id);
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Las animaciones son parte del diseño: se muestran siempre, aunque el sistema tenga "reducir movimiento" activado.
+const reduce = false;
 
 /* ---------- Sonido (apagado por defecto) ---------- */
 let ctx = null, soundOn = false;
@@ -829,7 +829,7 @@ if (gate) {
   const title = $("gTitle");
   title.setAttribute("aria-label", PS.album);
   const PAPEL = [["#f1e9d2","#111"],["#111","#f1e9d2"],["#c8302b","#fff"],["#f2c230","#111"],["#2f5f8a","#fff"],["#fbf8ef","#111"],["#e8dfc7","#c8302b"]];
-  const FUENTES = ['Georgia,"Times New Roman",serif','"Space Grotesk",sans-serif','"JetBrains Mono",monospace','"Times New Roman",serif;font-style:italic','Impact,"Arial Black",sans-serif'];
+  const FUENTES = ["Georgia,'Times New Roman',serif", "'Space Grotesk',sans-serif", "'JetBrains Mono',monospace", "'Times New Roman',serif;font-style:italic", "Impact,'Arial Black',sans-serif"];
   const pick = a => a[Math.floor(Math.random() * a.length)];
   function recortes(anim){
     let prev = -1;
