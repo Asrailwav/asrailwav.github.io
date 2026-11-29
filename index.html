@@ -6,7 +6,7 @@
 <title>asrail.wav</title>
 <meta name="description" content="Asrail — música, videos y redes oficiales.">
 <meta property="og:title" content="asrail.wav">
-<meta property="og:description" content="FUNDAMENTORS, el nuevo álbum de ASRAIL. Pre-save ya disponible en todas las plataformas.">
+<meta property="og:description" content="FUNDAMENTORS, el nuevo álbum de ASRAIL. Pre-save ya disponible en Spotify y Apple Music.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://asrailwav.github.io/">
 <meta property="og:image" content="https://asrailwav.github.io/vista-previa.jpg">
@@ -35,7 +35,7 @@ const PERFIL = {
   genero:  "Rap — Guatemala",
 
   // Texto de la banda que se desliza (marquesina)
-  banda:   "Pre-save de FUNDAMENTORS ya disponible en todas las plataformas",
+  banda:   "Pre-save de FUNDAMENTORS ya disponible en Spotify y Apple Music",
   foto:    "logo.jpg",   // imagen del centro del disco
 
   // 🎵 Canción del tocadiscos: el .mp3 que está junto a index.html y el segundo en el que empieza.
@@ -61,14 +61,10 @@ const PERFIL = {
     album:  "FUNDAMENTORS",
     texto:  "Guárdalo ahora y llegará solo a tu biblioteca el día del estreno.",
     url:    "https://share.amuse.io/album/asrail-fundamentors",
-    portada: "logo.jpg",
+    portada: "portada.jpg",
     plataformas: [
       { texto: "Spotify",       icono: "spotify", url: "" },
-      { texto: "Apple Music",   icono: "apple",   url: "" },
-      { texto: "YouTube Music", icono: "ytmusic", url: "" },
-      { texto: "Deezer",        icono: "deezer",  url: "" },
-      { texto: "Amazon Music",  icono: "amazon",  url: "" },
-      { texto: "Tidal",         icono: "tidal",   url: "" }
+      { texto: "Apple Music",   icono: "apple",   url: "" }
     ]
   },
 
@@ -226,11 +222,12 @@ const PERFIL = {
   .gate::after{content:"";position:fixed;left:0;right:0;height:120px;top:-120px;pointer-events:none;
     background:linear-gradient(transparent, rgba(255,255,255,.05), transparent);animation:scan 5s linear infinite}
   @keyframes scan{to{top:100%}}
+  .g-bg{position:fixed;inset:-10%;background:center/cover;filter:blur(38px) saturate(1.1) brightness(.32);transform:scale(1.1);pointer-events:none}
   .g-in{position:relative;width:100%;max-width:480px;padding:22px 16px 34px;text-align:center}
   .g-top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;color:var(--muted)}
   .g-top .rec{color:var(--ink)}
   /* funda + disco que sale */
-  .sleeve{position:relative;width:min(62vw,230px);aspect-ratio:1;margin:30px auto 0;left:-26px}
+  .sleeve{position:relative;width:min(66vw,250px);aspect-ratio:1;margin:30px auto 0;left:-26px}
   .g-cover{position:absolute;inset:0;z-index:2;border-radius:4px;background:#000 center/cover;
     box-shadow:0 0 0 1px #2a2b2e, 0 30px 70px rgba(0,0,0,.9), 18px 0 40px rgba(0,0,0,.8)}
   .g-cover::after{content:"";position:absolute;inset:0;border-radius:4px;
@@ -248,14 +245,19 @@ const PERFIL = {
   @keyframes slideOut{to{transform:translateX(34%)}}
   @keyframes spin{to{transform:rotate(360deg)}}
   .g-kick{margin-top:30px;font-size:11px;letter-spacing:4px;color:var(--muted)}
-  .g-title{margin-top:8px;font-size:clamp(28px,10.2vw,54px);white-space:nowrap;line-height:.95;font-weight:700;letter-spacing:-1px;
-    background:linear-gradient(180deg,#fff 0%,#e5e6e8 50%,#8f939a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 18px rgba(255,255,255,.15));word-break:break-word}
+  /* Título con letras recortadas (como en la portada) */
+  .g-title{margin-top:12px;display:flex;justify-content:center;flex-wrap:nowrap;gap:clamp(1px,.6vw,4px);
+    font-size:clamp(20px,6.6vw,34px);line-height:1;font-weight:700;cursor:pointer;user-select:none}
+  .g-title span{display:inline-grid;place-items:center;min-width:1.02em;height:1.42em;padding:0 .08em;
+    box-shadow:0 3px 8px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.14);opacity:0;transform:translateY(-30px) rotate(var(--r)) scale(1.6);
+    animation:paste .45s cubic-bezier(.2,1.4,.4,1) forwards;transition:transform .25s}
+  .g-title span:hover{transform:rotate(calc(var(--r) * -1)) scale(1.12)!important}
+  @keyframes paste{to{opacity:1;transform:rotate(var(--r))}}
   .g-sub{margin:12px auto 0;max-width:330px;font-size:14px;line-height:1.45;color:#b5b8be}
   .g-step{margin:26px 0 10px;font-size:11px;letter-spacing:2px;color:var(--muted);display:flex;align-items:center;gap:10px}
   .g-step::before,.g-step::after{content:"";flex:1;height:1px;background:var(--line)}
-  .g-plats{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .g-plats a{position:relative;display:flex;align-items:center;gap:10px;padding:13px 12px;border:1px solid var(--line);border-radius:8px;
+  .g-plats{list-style:none;display:grid;grid-template-columns:1fr;gap:10px}
+  .g-plats a{position:relative;display:flex;align-items:center;gap:12px;padding:16px;font-size:16px!important;border:1px solid var(--line);border-radius:8px;
     background:#0b0c0e;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;text-align:left;overflow:hidden;
     opacity:0;transform:translateY(12px);animation:in .5s forwards;transition:border-color .2s, transform .2s}
   .g-plats a::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;
@@ -264,9 +266,9 @@ const PERFIL = {
   .g-plats a:hover,.g-plats a:focus-visible{border-color:var(--ink);outline:none}
   .g-plats a:hover::before,.g-plats a:focus-visible::before,.g-plats a.done::before{transform:scaleX(1)}
   .g-plats a:hover,.g-plats a:focus-visible,.g-plats a.done{color:#000}
-  .g-plats svg{width:22px;height:22px;flex:none}
-  .g-plats .ps{margin-left:auto;font-size:15px;opacity:.5;transition:transform .3s}
-  .g-plats a:hover .ps{transform:translate(2px,-2px);opacity:1}
+  .g-plats svg{width:26px;height:26px;flex:none}
+  .g-plats .ps{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:1px;opacity:.6;transition:transform .3s}
+  .g-plats a:hover .ps{transform:translateX(3px);opacity:1}
   .g-plats .nm{line-height:1.15}
   .g-plats a.all{grid-column:1/-1;justify-content:center;background:var(--ink);color:#000;border-color:var(--ink);font-weight:700;letter-spacing:.5px}
   .g-plats a.all::before{background:#000}
@@ -307,11 +309,12 @@ const PERFIL = {
 
 <!-- ===== Intro PRE-SAVE (se arma con los datos de "presave" arriba) ===== -->
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="g-bg" id="gBg" aria-hidden="true"></div>
   <div class="g-in">
     <div class="g-top mono"><span class="rec"><i></i>PRE-SAVE DISPONIBLE</span><span>ASRAIL · NUEVO ÁLBUM</span></div>
     <div class="sleeve" aria-hidden="true"><div class="g-disc"><i></i></div><div class="g-cover" id="gCover"></div></div>
     <p class="g-kick mono">EL NUEVO ÁLBUM</p>
-    <h2 class="g-title" id="gTitle"></h2>
+    <h2 class="g-title" id="gTitle" title="Toca para mezclar"></h2>
     <p class="g-sub" id="gSub"></p>
     <p class="g-step mono">GUÁRDALO EN TU PLATAFORMA</p>
     <ul class="g-plats" id="gPlats"></ul>
@@ -691,27 +694,31 @@ const gate = $("gate");
 if (gate) {
   $("gCover").style.backgroundImage = "url('" + PS.portada + "')";
   $("gSub").textContent = PS.texto;
-  const title = $("gTitle"), GL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&$@!?";
-  // El nombre del álbum se "decodifica" letra por letra
-  function decode(){
-    const word = PS.album.toUpperCase(); let f = 0;
-    if (reduce) { title.textContent = word; return; }
-    const id = setInterval(() => {
-      const done = Math.floor(f / 2.2);
-      title.textContent = [...word].map((c, i) => i < done || c === " " ? c : GL[Math.floor(Math.random() * GL.length)]).join("");
-      if (++f / 2.2 > word.length) { clearInterval(id); title.textContent = word; }
-    }, 40);
+  $("gBg").style.backgroundImage = "url('" + PS.portada + "')";
+  // El nombre del álbum con letras recortadas, pegadas una por una (como en la portada)
+  const title = $("gTitle");
+  title.setAttribute("aria-label", PS.album);
+  const PAPEL = [["#f1e9d2","#111"],["#111","#f1e9d2"],["#c8302b","#fff"],["#f2c230","#111"],["#2f5f8a","#fff"],["#fbf8ef","#111"],["#e8dfc7","#c8302b"]];
+  const FUENTES = ['Georgia,"Times New Roman",serif','"Space Grotesk",sans-serif','"JetBrains Mono",monospace','"Times New Roman",serif;font-style:italic','Impact,"Arial Black",sans-serif'];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function recortes(anim){
+    let prev = -1;
+    title.innerHTML = [...PS.album.toUpperCase()].map((c, i) => {
+      let k; do { k = Math.floor(Math.random() * PAPEL.length); } while (k === prev); prev = k;
+      const [bg, fg] = PAPEL[k], r = (Math.random() * 14 - 7).toFixed(1), f = pick(FUENTES), ital = f.includes("italic");
+      const lc = Math.random() < .25 ? c.toLowerCase() : c;
+      return '<span aria-hidden="true" style="--r:' + r + 'deg;background:' + bg + ';color:' + fg + ';font-family:' + f.split(";")[0] +
+        (ital ? ';font-style:italic' : '') + ';animation-delay:' + (anim ? (.35 + i * .07).toFixed(2) : 0) + 's' + (reduce ? ';opacity:1;transform:rotate(' + r + 'deg)' : '') + '">' + lc + '</span>';
+    }).join("");
   }
-  setTimeout(decode, 350);
-  title.addEventListener("pointerenter", decode);
+  recortes(true);
+  title.addEventListener("click", () => recortes(false));
 
   const plats = PS.plataformas.map(p => ({ ...p, url: (p.url && p.url.trim()) || PS.url }));
   $("gPlats").innerHTML = plats.map((p, i) =>
-    '<li><a href="' + p.url + '" target="_blank" rel="noopener" data-n="' + p.texto + '" style="animation-delay:' + (1.1 + i * .07).toFixed(2) + 's">' +
-    (ICONOS[p.icono] || ICONOS.link) + '<span class="nm">' + p.texto + '</span><span class="ps">↗</span></a></li>'
-  ).join("") +
-    '<li style="grid-column:1/-1"><a class="all" href="' + PS.url + '" target="_blank" rel="noopener" data-n="tu plataforma" style="animation-delay:' + (1.1 + plats.length * .07).toFixed(2) + 's">' +
-    '<span>✦ Ver todas las plataformas</span></a></li>';
+    '<li><a href="' + p.url + '" target="_blank" rel="noopener" data-n="' + p.texto + '" style="animation-delay:' + (1.4 + i * .12).toFixed(2) + 's">' +
+    (ICONOS[p.icono] || ICONOS.link) + '<span class="nm">' + p.texto + '</span><span class="ps">PRE-SAVE ↗</span></a></li>'
+  ).join("");
 
   function closeGate(saved){
     try { sessionStorage.setItem("presaveVisto", "1"); if (saved) localStorage.setItem("presave:" + PS.url, "1"); } catch(e){}
