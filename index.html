@@ -39,7 +39,7 @@ const PERFIL = {
   velocidadBanda: 40,   // qué tan rápido corre la banda (más bajo = más lento). Antes iba a ~200.
   foto:    "portada.jpg",   // imagen del centro del disco (la portada del álbum)
 
-  // 🎵 Lo que suena en el tocadiscos, en orden (al terminar la última vuelve a la primera).
+  // 🎵 Lo que suena en el tocadiscos, en orden. La última cierra: al terminar, el disco se detiene.
   //    archivo = el .mp3 junto a index.html · inicio = segundo en el que empieza.
   //    Si no encuentra los archivos, suena un beat de demo.
   canciones: [
@@ -576,8 +576,13 @@ function hintSonando(){ if (playing && LISTA[pista]) $("hint").textContent = "�
 if (LISTA.length) {
   song = new Audio(LISTA[0].archivo);
   song.preload = "auto"; song.preservesPitch = false;
-  song.addEventListener("ended", () => {                 // pasa a la siguiente
-    pista = (pista + 1) % LISTA.length;
+  song.addEventListener("ended", () => {
+    if (pista === LISTA.length - 1) {                    // la última canción cierra: el disco se detiene
+      pista = 0; songStarted = false; song.src = LISTA[0].archivo;
+      setPlaying(false); $("hint").textContent = "FIN · TOCA PARA ESCUCHAR DE NUEVO";
+      return;
+    }
+    pista++;                                             // pasa a la siguiente
     song.src = LISTA[pista].archivo; seekInicio(); song.play(); hintSonando();
   });
   song.addEventListener("canplay", () => songOk = true, { once:true });
