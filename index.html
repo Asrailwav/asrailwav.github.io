@@ -230,25 +230,38 @@ const PERFIL = {
   .g-in{position:relative;width:100%;max-width:480px;padding:22px 16px 34px;text-align:center}
   .g-top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;color:var(--muted)}
   .g-top .rec{color:var(--ink)}
-  /* funda + disco que sale */
-  .sleeve{position:relative;width:min(66vw,250px);aspect-ratio:1;margin:30px auto 0;left:-26px}
-  .g-cover{position:absolute;inset:0;z-index:2;border-radius:4px;background:#000 center/cover;
-    box-shadow:0 0 0 1px #2a2b2e, 0 30px 70px rgba(0,0,0,.9), 18px 0 40px rgba(0,0,0,.8)}
-  .g-cover::after{content:"";position:absolute;inset:0;border-radius:4px;
+  /* Escenario: funda + medio vinilo con la portada impresa que sale por arriba */
+  .stage{position:relative;width:min(54vw,222px);aspect-ratio:1/1.5;margin:14px auto 0}
+  .pdisc{position:absolute;left:3%;width:94%;aspect-ratio:1;top:2%;z-index:1;
+    transform:translateY(52%);animation:rise 1.6s cubic-bezier(.2,.9,.2,1) .35s forwards}
+  @keyframes rise{to{transform:none}}
+  .pd-art{position:absolute;inset:0;border-radius:50%;background:#111 center/cover;animation:spin 9s linear infinite;
+    box-shadow:0 0 0 1px #2b2c2f, 0 -10px 60px rgba(241,233,210,.10)}
+  .pd-art::before{content:"";position:absolute;inset:0;border-radius:50%;          /* surcos */
+    background:repeating-radial-gradient(circle, rgba(0,0,0,.28) 0 1px, transparent 1.5px 3px),
+      radial-gradient(circle, transparent 0 60%, rgba(0,0,0,.55) 61% 100%)}
+  .pd-art::after{content:"";position:absolute;inset:0;border-radius:50%;           /* brillo */
+    background:conic-gradient(from 0deg, transparent 0 8%, rgba(255,255,255,.22) 13%, transparent 19% 58%, rgba(255,255,255,.14) 63%, transparent 69%)}
+  .pd-lbl{position:absolute;inset:41%;border-radius:50%;background:#f1e9d2;box-shadow:0 0 0 2px rgba(0,0,0,.5), inset 0 0 0 3px #c8302b}
+  .pd-lbl::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--bg)}
+  .g-cover{position:absolute;left:0;right:0;bottom:0;aspect-ratio:1;z-index:2;border-radius:4px;background:#000 center/cover;overflow:hidden;
+    touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px #2a2b2e, 0 -6px 18px rgba(0,0,0,.7), 0 30px 70px rgba(0,0,0,.9)}
+  .g-cover::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;
     background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 45%, transparent 60%);
     background-size:250% 100%;animation:shine 4s ease-in-out infinite 1.6s}
   @keyframes shine{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
-  .g-disc{position:absolute;inset:3%;z-index:1;border-radius:50%;
-    background:repeating-radial-gradient(circle, #0b0b0c 0 1.5px, #1a1b1d 2px 3px);box-shadow:0 0 0 1px #2b2c2f;
-    animation:slideOut 1.3s cubic-bezier(.2,.9,.2,1) .5s forwards}
-  .g-disc::before{content:"";position:absolute;inset:0;border-radius:50%;
-    background:conic-gradient(from 0deg, transparent 0 10%, rgba(255,255,255,.13) 14%, transparent 20% 60%, rgba(255,255,255,.08) 64%, transparent 70%);
-    animation:spin 1.8s linear infinite}
-  .g-disc i{position:absolute;inset:36%;border-radius:50%;background:#e9eaec;box-shadow:inset 0 0 0 3px #bfc2c7}
-  .g-disc i::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--bg)}
-  @keyframes slideOut{to{transform:translateX(34%)}}
+  /* Mira telescópica: lupa que recorre la portada */
+  .scope{position:absolute;left:0;top:0;width:46%;aspect-ratio:1;border-radius:50%;pointer-events:none;will-change:transform;
+    background:#000 no-repeat;box-shadow:0 0 0 2px #111, 0 0 0 3px rgba(241,233,210,.7), 0 10px 30px rgba(0,0,0,.7), inset 0 0 22px rgba(0,0,0,.55);
+    opacity:0;animation:fadeIn .6s ease 1.8s forwards}
+  .scope svg{position:absolute;inset:0;width:100%;height:100%}
+  .scope.lock{box-shadow:0 0 0 2px #111, 0 0 0 3px #c8302b, 0 0 24px rgba(200,48,43,.6), inset 0 0 22px rgba(0,0,0,.55)}
+  @keyframes fadeIn{to{opacity:1}}
+  .g-read{margin-top:10px;font-size:10px;letter-spacing:2px;color:var(--muted);min-height:1.2em}
+  .g-read b{color:var(--ink);font-weight:600}
+  .g-read.lock b{color:#ff4a43}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .g-kick{margin-top:30px;font-size:11px;letter-spacing:4px;color:var(--muted)}
+  .g-kick{margin-top:16px;font-size:11px;letter-spacing:4px;color:var(--muted)}
   /* Título con letras recortadas (como en la portada) */
   .g-title{margin-top:12px;display:flex;justify-content:center;flex-wrap:nowrap;gap:clamp(1px,.6vw,4px);
     font-size:clamp(20px,6.6vw,34px);line-height:1;font-weight:700;cursor:pointer;user-select:none}
@@ -257,7 +270,7 @@ const PERFIL = {
     animation:paste .45s cubic-bezier(.2,1.4,.4,1) forwards;transition:transform .25s}
   .g-title span:hover{transform:rotate(calc(var(--r) * -1)) scale(1.12)!important}
   @keyframes paste{to{opacity:1;transform:rotate(var(--r))}}
-  .g-date{margin-top:20px;font-size:11px;letter-spacing:3px;color:var(--ink)}
+  .g-date{margin-top:16px;font-size:11px;letter-spacing:3px;color:var(--ink)}
   .cd{display:flex;justify-content:center;gap:8px;margin-top:10px}
   .cd div{min-width:62px;padding:9px 6px 7px;border:1px solid var(--line);border-radius:6px;background:rgba(10,11,13,.75);backdrop-filter:blur(6px)}
   .cd b{display:block;font-family:"JetBrains Mono",monospace;font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
@@ -265,7 +278,7 @@ const PERFIL = {
   @keyframes tick{0%{transform:translateY(-6px);opacity:.2}100%{transform:none;opacity:1}}
   .cd small{display:block;margin-top:5px;font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:2px;color:var(--muted)}
   .g-sub{margin:16px auto 0;max-width:330px;font-size:14px;line-height:1.45;color:#b5b8be}
-  .g-step{margin:26px 0 10px;font-size:11px;letter-spacing:2px;color:var(--muted);display:flex;align-items:center;gap:10px}
+  .g-step{margin:20px 0 10px;font-size:11px;letter-spacing:2px;color:var(--muted);display:flex;align-items:center;gap:10px}
   .g-step::before,.g-step::after{content:"";flex:1;height:1px;background:var(--line)}
   .g-plats{list-style:none;display:grid;grid-template-columns:1fr;gap:10px}
   .g-plats a{position:relative;display:flex;align-items:center;gap:12px;padding:16px;font-size:16px!important;border:1px solid var(--line);border-radius:8px;
@@ -323,7 +336,15 @@ const PERFIL = {
   <div class="g-bg" id="gBg" aria-hidden="true"></div>
   <div class="g-in">
     <div class="g-top mono"><span class="rec"><i></i><span id="gState">PRE-SAVE ABIERTO</span></span><span id="gWhen">ASRAIL · NUEVO ÁLBUM</span></div>
-    <div class="sleeve" aria-hidden="true"><div class="g-disc"><i></i></div><div class="g-cover" id="gCover"></div></div>
+    <div class="stage" aria-hidden="true">
+      <div class="pdisc"><div class="pd-art" id="pdArt"></div><i class="pd-lbl"></i></div>
+      <div class="g-cover" id="gCover">
+        <div class="scope" id="scopeLens"><svg viewBox="0 0 100 100" fill="none" stroke="#111" stroke-width=".9">
+          <path d="M50 4v38M50 58v38M4 50h38M58 50h38"/><path d="M50 14h4M50 22h4M50 30h4M50 70h4M50 78h4M50 86h4M14 50v-4M22 50v-4M30 50v-4M70 50v-4M78 50v-4M86 50v-4"/>
+          <circle cx="50" cy="50" r="1.6" fill="#c8302b" stroke="none"/></svg></div>
+      </div>
+    </div>
+    <p class="g-read mono" id="gRead">◎ MUEVE LA MIRA SOBRE LA PORTADA</p>
     <p class="g-kick mono">EL NUEVO ÁLBUM</p>
     <h2 class="g-title" id="gTitle" title="Toca para mezclar"></h2>
     <p class="g-date mono" id="gDate"></p>
@@ -335,13 +356,9 @@ const PERFIL = {
   </div>
 </div>
 <script>
-function presaveKey(){ const P = PERFIL.presave, out = P.estreno && Date.now() >= new Date(P.estreno).getTime(); return "presave:" + P.url + (out ? ":estreno" : ""); }
-// Decide antes de pintar si se muestra la intro (no aparece si ya hicieron pre-save o ya la saltaron en esta visita)
+// La intro del pre-save aparece SIEMPRE al abrir la página (mientras presave.activo sea true)
 (function(){
-  let visto = false;
-  try { visto = localStorage.getItem(presaveKey()) === "1" || sessionStorage.getItem("presaveVisto") === "1"; } catch(e){}
-  if (location.hash === "#presave") visto = false;
-  if (!PERFIL.presave || !PERFIL.presave.activo || visto) document.getElementById("gate").remove();
+  if (!PERFIL.presave || !PERFIL.presave.activo) document.getElementById("gate").remove();
   else document.body.classList.add("gated");
 })();
 </script>
@@ -728,6 +745,50 @@ if (gate) {
     return true;
   }
   $("gSub").textContent = PS.texto;
+  $("pdArt").style.backgroundImage = "url('" + PS.portada + "')";
+
+  // Mira telescópica: sigue el dedo/mouse; si nadie la toca, busca sola y se fija en el ojo
+  (function(){
+    const cov = $("gCover"), lens = $("scopeLens"), read = $("gRead"), Z = 2.4;
+    lens.style.backgroundImage = "url('" + PS.portada + "')";
+    read.textContent = "◎ MUEVE LA MIRA SOBRE LA PORTADA";
+    let px = .18, py = .82, tx = .18, ty = .82, user = 0, lastLock = false, t0 = performance.now();
+    const EYE = [.49, .5];
+    function place(){
+      const S = cov.clientWidth, L = lens.clientWidth; if (!S) return;
+      const x = px * S, y = py * S;
+      lens.style.transform = "translate(" + (x - L / 2) + "px," + (y - L / 2) + "px)";
+      lens.style.backgroundSize = (S * Z) + "px " + (S * Z) + "px";
+      lens.style.backgroundPosition = (L / 2 - x * Z) + "px " + (L / 2 - y * Z) + "px";
+    }
+    function loop(now){
+      if (!gate.isConnected) return;
+      if (now - t0 < 1800) { place(); return requestAnimationFrame(loop); }   // espera a que aparezca la mira
+      if (now - user > 2500) {                          // nadie la toca: patrulla y se fija en el ojo cada ciclo
+        const k = ((now - t0) / 1000) % 9;
+        if (k < 6) { tx = .5 + Math.sin(k * 1.1) * .3; ty = .5 + Math.sin(k * 1.7 + 1) * .3; }
+        else { tx = EYE[0]; ty = EYE[1]; }
+      }
+      px += (tx - px) * .08; py += (ty - py) * .08;
+      place();
+      const lock = Math.hypot(px - EYE[0], py - EYE[1]) < .035;
+      if (lock !== lastLock) { lens.classList.toggle("lock", lock); read.classList.toggle("lock", lock); lastLock = lock; }
+      read.innerHTML = lock ? "◎ <b>OBJETIVO FIJADO</b> · " + PS.album
+        : "◎ X " + px.toFixed(2) + " · Y " + py.toFixed(2) + " · <b>ZOOM " + Z + "×</b>";
+      requestAnimationFrame(loop);
+    }
+    function aim(e){
+      const r = cov.getBoundingClientRect();
+      tx = Math.min(.97, Math.max(.03, (e.clientX - r.left) / r.width));
+      ty = Math.min(.97, Math.max(.03, (e.clientY - r.top) / r.height));
+      user = performance.now();
+    }
+    cov.addEventListener("pointermove", aim);
+    cov.addEventListener("pointerdown", e => { aim(e); try { cov.setPointerCapture(e.pointerId); } catch(_){} });
+    addEventListener("resize", place);
+    if (reduce) { place(); read.textContent = "◎ " + PS.album; } else requestAnimationFrame(loop);
+  })();
+
   if (estreno) {
     $("gWhen").textContent = "SALE " + PS.fechaTexto.toUpperCase();
     $("gDate").textContent = "SALE EL " + PS.fechaTexto.toUpperCase();
@@ -760,7 +821,6 @@ if (gate) {
   if (estreno && cuenta()) { const cdT = setInterval(() => { if (!gate.isConnected || !cuenta()) clearInterval(cdT); }, 1000); }
 
   function closeGate(saved){
-    try { sessionStorage.setItem("presaveVisto", "1"); if (saved) localStorage.setItem(presaveKey(), "1"); } catch(e){}
     const finish = () => {
       gate.remove(); document.body.classList.remove("gated");
       glitch(); energy = 1.6;
