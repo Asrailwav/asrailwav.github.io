@@ -117,11 +117,11 @@ const PERFIL = {
   .sound.on{color:var(--ink);border-color:var(--ink)}
 
   /* Vinilo */
-  .vinyl-wrap{display:grid;place-items:center;margin:34px auto 6px;position:relative;width:230px;height:230px;
+  .vinyl-wrap{--k:1;display:grid;place-items:center;margin:34px auto 6px;position:relative;width:calc(230px * var(--k));height:calc(230px * var(--k));
     transform:scale(calc(1 + var(--lv,0) * .035))}
   .vinyl-wrap::before{content:"";position:absolute;inset:-18px;border-radius:50%;pointer-events:none;
     box-shadow:0 0 calc(20px + var(--lv,0) * 70px) rgba(255,255,255,calc(var(--lv,0) * .35));border:1px solid rgba(255,255,255,calc(var(--lv,0) * .25))}
-  .vinyl{width:230px;height:230px;border-radius:50%;cursor:grab;position:relative;touch-action:none;
+  .vinyl{width:100%;height:100%;border-radius:50%;cursor:grab;position:relative;touch-action:none;
     background:
       radial-gradient(circle, transparent 0 33%, #000 33.5% 34.5%, transparent 35%),
       repeating-radial-gradient(circle, #0b0b0c 0 1.5px, #18191b 2px 3px),
@@ -134,7 +134,8 @@ const PERFIL = {
   .hole{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 1px #333}
   .hint{position:absolute;bottom:-22px;font-size:10px;color:var(--muted);letter-spacing:2px;opacity:.7}
   /* brazo */
-  .arm{position:absolute;right:-18px;top:-6px;width:90px;height:120px;pointer-events:none;transform-origin:78px 14px;
+  .arm{position:absolute;right:calc(-18px * var(--k));top:calc(-6px * var(--k));width:calc(90px * var(--k));height:calc(120px * var(--k));
+    pointer-events:none;transform-origin:calc(78px * var(--k)) calc(14px * var(--k));
     transform:rotate(-24deg);transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
   .playing .arm{transform:rotate(0deg)}
 
@@ -215,6 +216,31 @@ const PERFIL = {
   .toast{position:fixed;z-index:9;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#000;
     padding:10px 16px;border-radius:6px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ===== Página oficial en computadora: dos columnas ===== */
+  @media (min-width:900px){
+    main{max-width:1180px;padding:28px 48px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      column-gap:clamp(40px,6vw,96px);grid-template-areas:"top top" "mq mq" "hero side" "foot foot"}
+    main>.top{grid-area:top}
+    main>.marquee{grid-area:mq;margin:22px calc(50% - 50vw) 0;padding:12px 0}
+    .marquee div{font-size:14px}
+    .hero{grid-area:hero;position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;align-items:center;padding:22px 0 10px}
+    .hero .vinyl-wrap{--k:1.42;margin-top:48px}
+    .hero .hint{bottom:-30px}
+    .hero h1{margin-top:58px;font-size:clamp(96px,9.5vw,138px);letter-spacing:-4px}
+    .hero .handle{font-size:14px;margin-top:16px}
+    .side{grid-area:side;padding-top:34px}
+    .side .ps-card{margin-top:0;padding:14px}
+    .side .ps-art{width:70px;height:70px}
+    .side .ps-txt strong{font-size:22px}
+    .side .sec{margin-top:30px}
+    .side .tracks a{padding:15px 8px}
+    main>footer{grid-area:foot}
+  }
+  @media (min-width:900px) and (max-height:800px){
+    .hero .vinyl-wrap{--k:1.1;margin-top:34px}
+    .hero h1{margin-top:44px;font-size:clamp(80px,7.5vw,112px)}
+  }
 
   /* ===== Intro PRE-SAVE ===== */
   body.gated{overflow:hidden}
@@ -399,6 +425,7 @@ const PERFIL = {
     <button class="sound mono" id="sound" type="button" aria-pressed="false">♪ SONIDO: OFF</button>
   </div>
 
+  <section class="hero">
   <div class="vinyl-wrap" id="deck">
     <div class="vinyl" id="vinyl" role="button" tabindex="0" aria-label="Girar el disco">
       <div class="label" id="label"></div>
@@ -414,9 +441,11 @@ const PERFIL = {
 
   <h1 id="nombre"></h1>
   <p class="handle mono" id="handle"></p>
+  </section>
 
   <div class="marquee mono"><div id="mq"></div></div>
 
+  <section class="side">
   <a class="ps-card" id="psCard" target="_blank" rel="noopener">
     <span class="ps-art" aria-hidden="true"><i></i><b id="psArt"></b></span>
     <span class="ps-txt"><small class="mono" id="psSmall">PRE-SAVE · SALE 5 DIC</small><strong id="psName"></strong></span>
@@ -432,6 +461,7 @@ const PERFIL = {
   <div class="actions mono">
     <button id="share" type="button">↗ COMPARTIR MI PÁGINA</button>
   </div>
+  </section>
 
   <footer class="mono" id="footer"></footer>
 </main>
