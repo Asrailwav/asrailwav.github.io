@@ -36,6 +36,7 @@ const PERFIL = {
 
   // Texto de la banda que se desliza (marquesina)
   banda:   "FUNDAMENTORS sale el 5 de diciembre<em>✦</em>Haz pre-save en Spotify y Apple Music",
+  velocidadBanda: 40,   // qué tan rápido corre la banda (más bajo = más lento). Antes iba a ~200.
   foto:    "logo.jpg",   // imagen del centro del disco
 
   // 🎵 Canción del tocadiscos: el .mp3 que está junto a index.html y el segundo en el que empieza.
@@ -656,6 +657,10 @@ $("handle").innerHTML = "<b>" + PERFIL.usuario + "</b> · " + PERFIL.genero;
 const P0 = PERFIL.presave, salio = P0 && P0.activo && P0.estreno && Date.now() >= new Date(P0.estreno).getTime();
 const mqTxt = ((salio ? P0.album + " ya disponible<em>✦</em>Escúchalo en Spotify y Apple Music" : PERFIL.banda) + "<em>✦</em>").repeat(4);
 $("mq").innerHTML = mqTxt + mqTxt;
+// La banda corre a velocidad constante (píxeles por segundo), sin importar qué tan largo sea el texto
+function mqSpeed(){ const el = $("mq"), d = el.scrollWidth / 2; if (d) el.style.animationDuration = (d / (PERFIL.velocidadBanda || 40)).toFixed(1) + "s"; }
+mqSpeed(); addEventListener("resize", mqSpeed);
+if (document.fonts) document.fonts.ready.then(mqSpeed);
 $("footer").textContent = "© " + new Date().getFullYear() + " " + PERFIL.usuario.toUpperCase() + " — TODOS LOS DERECHOS RESERVADOS";
 
 // Letras que saltan al pasar el mouse + glitch
