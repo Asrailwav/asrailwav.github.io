@@ -6,7 +6,7 @@
 <title>asrail.wav</title>
 <meta name="description" content="Asrail — música, videos y redes oficiales.">
 <meta property="og:title" content="asrail.wav">
-<meta property="og:description" content="FUNDAMENTORS, el nuevo álbum de ASRAIL. Pre-save ya disponible en Spotify y Apple Music.">
+<meta property="og:description" content="FUNDAMENTORS, el nuevo álbum de ASRAIL, sale el 5 de diciembre. Haz pre-save en Spotify y Apple Music.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://asrailwav.github.io/">
 <meta property="og:image" content="https://asrailwav.github.io/vista-previa.jpg">
@@ -35,7 +35,7 @@ const PERFIL = {
   genero:  "Rap — Guatemala",
 
   // Texto de la banda que se desliza (marquesina)
-  banda:   "Pre-save de FUNDAMENTORS ya disponible en Spotify y Apple Music",
+  banda:   "FUNDAMENTORS sale el 5 de diciembre<em>✦</em>Haz pre-save en Spotify y Apple Music",
   foto:    "logo.jpg",   // imagen del centro del disco
 
   // 🎵 Canción del tocadiscos: el .mp3 que está junto a index.html y el segundo en el que empieza.
@@ -59,7 +59,11 @@ const PERFIL = {
   presave: {
     activo: true,
     album:  "FUNDAMENTORS",
-    texto:  "Guárdalo ahora y llegará solo a tu biblioteca el día del estreno.",
+    // Fecha y hora de estreno (hora de Guatemala, -06:00). Al llegar, la página cambia sola a "YA DISPONIBLE".
+    estreno: "2026-12-05T00:00:00-06:00",
+    fechaTexto: "5 de diciembre",
+    texto:  "Haz pre-save ahora y el álbum llegará solo a tu biblioteca el día del estreno.",
+    textoEstrenado: "Ya está disponible. Escúchalo completo en tu plataforma.",
     url:    "https://share.amuse.io/album/asrail-fundamentors",
     portada: "portada.jpg",
     plataformas: [
@@ -253,7 +257,14 @@ const PERFIL = {
     animation:paste .45s cubic-bezier(.2,1.4,.4,1) forwards;transition:transform .25s}
   .g-title span:hover{transform:rotate(calc(var(--r) * -1)) scale(1.12)!important}
   @keyframes paste{to{opacity:1;transform:rotate(var(--r))}}
-  .g-sub{margin:12px auto 0;max-width:330px;font-size:14px;line-height:1.45;color:#b5b8be}
+  .g-date{margin-top:20px;font-size:11px;letter-spacing:3px;color:var(--ink)}
+  .cd{display:flex;justify-content:center;gap:8px;margin-top:10px}
+  .cd div{min-width:62px;padding:9px 6px 7px;border:1px solid var(--line);border-radius:6px;background:rgba(10,11,13,.75);backdrop-filter:blur(6px)}
+  .cd b{display:block;font-family:"JetBrains Mono",monospace;font-size:24px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+  .cd b.tick{animation:tick .35s ease}
+  @keyframes tick{0%{transform:translateY(-6px);opacity:.2}100%{transform:none;opacity:1}}
+  .cd small{display:block;margin-top:5px;font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:2px;color:var(--muted)}
+  .g-sub{margin:16px auto 0;max-width:330px;font-size:14px;line-height:1.45;color:#b5b8be}
   .g-step{margin:26px 0 10px;font-size:11px;letter-spacing:2px;color:var(--muted);display:flex;align-items:center;gap:10px}
   .g-step::before,.g-step::after{content:"";flex:1;height:1px;background:var(--line)}
   .g-plats{list-style:none;display:grid;grid-template-columns:1fr;gap:10px}
@@ -311,21 +322,24 @@ const PERFIL = {
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="g-bg" id="gBg" aria-hidden="true"></div>
   <div class="g-in">
-    <div class="g-top mono"><span class="rec"><i></i>PRE-SAVE DISPONIBLE</span><span>ASRAIL · NUEVO ÁLBUM</span></div>
+    <div class="g-top mono"><span class="rec"><i></i><span id="gState">PRE-SAVE ABIERTO</span></span><span id="gWhen">ASRAIL · NUEVO ÁLBUM</span></div>
     <div class="sleeve" aria-hidden="true"><div class="g-disc"><i></i></div><div class="g-cover" id="gCover"></div></div>
     <p class="g-kick mono">EL NUEVO ÁLBUM</p>
     <h2 class="g-title" id="gTitle" title="Toca para mezclar"></h2>
+    <p class="g-date mono" id="gDate"></p>
+    <div class="cd" id="cd" aria-live="off"><div><b id="cdD">--</b><small>DÍAS</small></div><div><b id="cdH">--</b><small>HRS</small></div><div><b id="cdM">--</b><small>MIN</small></div><div><b id="cdS">--</b><small>SEG</small></div></div>
     <p class="g-sub" id="gSub"></p>
-    <p class="g-step mono">GUÁRDALO EN TU PLATAFORMA</p>
+    <p class="g-step mono" id="gStep">HAZ PRE-SAVE EN TU PLATAFORMA</p>
     <ul class="g-plats" id="gPlats"></ul>
     <button class="g-skip mono" id="gSkip" type="button">ENTRAR A LA PÁGINA OFICIAL →</button>
   </div>
 </div>
 <script>
+function presaveKey(){ const P = PERFIL.presave, out = P.estreno && Date.now() >= new Date(P.estreno).getTime(); return "presave:" + P.url + (out ? ":estreno" : ""); }
 // Decide antes de pintar si se muestra la intro (no aparece si ya hicieron pre-save o ya la saltaron en esta visita)
 (function(){
   let visto = false;
-  try { visto = localStorage.getItem("presave:" + PERFIL.presave.url) === "1" || sessionStorage.getItem("presaveVisto") === "1"; } catch(e){}
+  try { visto = localStorage.getItem(presaveKey()) === "1" || sessionStorage.getItem("presaveVisto") === "1"; } catch(e){}
   if (location.hash === "#presave") visto = false;
   if (!PERFIL.presave || !PERFIL.presave.activo || visto) document.getElementById("gate").remove();
   else document.body.classList.add("gated");
@@ -358,8 +372,8 @@ const PERFIL = {
 
   <a class="ps-card" id="psCard" target="_blank" rel="noopener">
     <span class="ps-art" aria-hidden="true"><i></i><b id="psArt"></b></span>
-    <span class="ps-txt"><small class="mono">PRE-SAVE · ÁLBUM</small><strong id="psName"></strong></span>
-    <span class="ps-go mono">GUARDAR →</span>
+    <span class="ps-txt"><small class="mono" id="psSmall">PRE-SAVE · SALE 5 DIC</small><strong id="psName"></strong></span>
+    <span class="ps-go mono" id="psGo">PRE-SAVE →</span>
   </a>
 
   <div class="sec mono" id="destSec"><span id="destLabel"></span><span class="eq"><i></i><i></i><i></i><i></i></span></div>
@@ -561,7 +575,8 @@ const h1 = $("nombre");
 h1.dataset.t = PERFIL.nombre.toUpperCase();
 h1.innerHTML = [...PERFIL.nombre.toUpperCase()].map(c => "<span>" + c + "</span>").join("");
 $("handle").innerHTML = "<b>" + PERFIL.usuario + "</b> · " + PERFIL.genero;
-const mqTxt = (PERFIL.banda + "<em>✦</em>").repeat(4);
+const P0 = PERFIL.presave, salio = P0 && P0.activo && P0.estreno && Date.now() >= new Date(P0.estreno).getTime();
+const mqTxt = ((salio ? P0.album + " ya disponible<em>✦</em>Escúchalo en Spotify y Apple Music" : PERFIL.banda) + "<em>✦</em>").repeat(4);
 $("mq").innerHTML = mqTxt + mqTxt;
 $("footer").textContent = "© " + new Date().getFullYear() + " " + PERFIL.usuario.toUpperCase() + " — TODOS LOS DERECHOS RESERVADOS";
 
@@ -684,7 +699,10 @@ if (d && d.youtubeId) {
 
 /* ---------- PRE-SAVE: intro + tarjeta ---------- */
 const PS = PERFIL.presave;
+const estreno = PS && PS.estreno ? new Date(PS.estreno).getTime() : 0;
+const estrenado = () => estreno && Date.now() >= estreno;
 if (PS && PS.activo) {
+  if (estrenado()) { $("psSmall").textContent = "NUEVO ÁLBUM · YA DISPONIBLE"; $("psGo").textContent = "ESCUCHAR →"; }
   $("psName").textContent = PS.album;
   $("psArt").style.backgroundImage = "url('" + PS.portada + "')";
   $("psCard").href = PS.url;
@@ -693,7 +711,27 @@ if (PS && PS.activo) {
 const gate = $("gate");
 if (gate) {
   $("gCover").style.backgroundImage = "url('" + PS.portada + "')";
+  // Cuenta regresiva hasta el estreno; al llegar, todo cambia a "YA DISPONIBLE"
+  const two = n => String(n).padStart(2, "0");
+  function setNum(id, v){ const el = $(id); if (el.textContent !== v) { el.textContent = v; if (!reduce) { el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); } } }
+  function cuenta(){
+    if (estrenado()) {
+      $("gState").textContent = "YA DISPONIBLE"; $("gWhen").textContent = "ASRAIL · NUEVO ÁLBUM";
+      $("gDate").textContent = "¡YA SALIÓ!"; $("cd").remove(); $("gSub").textContent = PS.textoEstrenado;
+      $("gStep").textContent = "ESCÚCHALO EN TU PLATAFORMA";
+      gate.querySelectorAll(".g-plats .ps").forEach(e => e.textContent = "ESCUCHAR ↗");
+      return false;
+    }
+    let t = Math.max(0, Math.floor((estreno - Date.now()) / 1000));
+    setNum("cdD", two(Math.floor(t / 86400))); setNum("cdH", two(Math.floor(t % 86400 / 3600)));
+    setNum("cdM", two(Math.floor(t % 3600 / 60))); setNum("cdS", two(t % 60));
+    return true;
+  }
   $("gSub").textContent = PS.texto;
+  if (estreno) {
+    $("gWhen").textContent = "SALE " + PS.fechaTexto.toUpperCase();
+    $("gDate").textContent = "SALE EL " + PS.fechaTexto.toUpperCase();
+  } else { $("gDate").remove(); $("cd").remove(); }
   $("gBg").style.backgroundImage = "url('" + PS.portada + "')";
   // El nombre del álbum con letras recortadas, pegadas una por una (como en la portada)
   const title = $("gTitle");
@@ -717,15 +755,16 @@ if (gate) {
   const plats = PS.plataformas.map(p => ({ ...p, url: (p.url && p.url.trim()) || PS.url }));
   $("gPlats").innerHTML = plats.map((p, i) =>
     '<li><a href="' + p.url + '" target="_blank" rel="noopener" data-n="' + p.texto + '" style="animation-delay:' + (1.4 + i * .12).toFixed(2) + 's">' +
-    (ICONOS[p.icono] || ICONOS.link) + '<span class="nm">' + p.texto + '</span><span class="ps">PRE-SAVE ↗</span></a></li>'
+    (ICONOS[p.icono] || ICONOS.link) + '<span class="nm">' + p.texto + '</span><span class="ps">' + (estrenado() ? 'ESCUCHAR' : 'PRE-SAVE') + ' ↗</span></a></li>'
   ).join("");
+  if (estreno && cuenta()) { const cdT = setInterval(() => { if (!gate.isConnected || !cuenta()) clearInterval(cdT); }, 1000); }
 
   function closeGate(saved){
-    try { sessionStorage.setItem("presaveVisto", "1"); if (saved) localStorage.setItem("presave:" + PS.url, "1"); } catch(e){}
+    try { sessionStorage.setItem("presaveVisto", "1"); if (saved) localStorage.setItem(presaveKey(), "1"); } catch(e){}
     const finish = () => {
       gate.remove(); document.body.classList.remove("gated");
       glitch(); energy = 1.6;
-      if (saved) { $("toast").textContent = "✓ GRACIAS POR EL PRE-SAVE"; toast(); setTimeout(() => $("toast").textContent = "LINK COPIADO ✓", 2200); }
+      if (saved) { $("toast").textContent = estrenado() ? "✓ ¡A DISFRUTARLO!" : "✓ GRACIAS POR EL PRE-SAVE"; toast(); setTimeout(() => $("toast").textContent = "LINK COPIADO ✓", 2200); }
     };
     if (reduce) return finish();
     gate.classList.add("off");
