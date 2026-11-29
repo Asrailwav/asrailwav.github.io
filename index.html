@@ -300,6 +300,33 @@ const PERFIL = {
   .g-skip{margin-top:22px;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;letter-spacing:2px;cursor:pointer;
     padding:10px;text-decoration:underline;text-underline-offset:4px}
   .g-skip:hover{color:var(--ink)}
+  /* Computadora: dos columnas, todo visible sin bajar */
+  @media (min-width:900px){
+    .g-in{max-width:1100px;margin:auto;padding:28px 48px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+      column-gap:clamp(40px,6vw,96px);align-items:center;text-align:left}
+    .g-top{grid-column:1/-1;font-size:12px}
+    .g-left{display:flex;flex-direction:column;align-items:center}
+    .stage{width:min(30vw,360px,calc((100vh - 150px) / 1.5));margin:14px auto 0}
+    .g-read{font-size:11px}
+    .g-kick{margin-top:0}
+    .g-title{justify-content:flex-start;font-size:clamp(22px,2.6vw,31px);margin-top:14px}
+    .g-date{margin-top:22px}
+    .cd{justify-content:flex-start}
+    .cd div{min-width:72px}
+    .cd b{font-size:30px}
+    .g-sub{margin:18px 0 0;max-width:420px;font-size:15px}
+    .g-step{margin:26px 0 12px}
+    .g-step::before{display:none}
+    .g-skip{padding-left:0}
+  }
+  @media (min-width:1600px) and (min-height:950px){
+    .g-in{max-width:1380px}
+    .stage{width:min(28vw,450px,calc((100vh - 170px) / 1.5))}
+    .g-title{font-size:39px} .cd b{font-size:36px} .cd div{min-width:84px}
+    .g-sub{font-size:17px;max-width:480px} .g-plats a{padding:20px;font-size:18px!important}
+  }
+  @media (min-width:900px) and (max-height:700px){ .cd b{font-size:24px} .g-step{margin:18px 0 10px} .g-plats a{padding:12px 16px} }
+
   /* salida: se apaga como una tele vieja */
   .gate.off{animation:tvOff .75s cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
   @keyframes tvOff{
@@ -336,6 +363,7 @@ const PERFIL = {
   <div class="g-bg" id="gBg" aria-hidden="true"></div>
   <div class="g-in">
     <div class="g-top mono"><span class="rec"><i></i><span id="gState">PRE-SAVE ABIERTO</span></span><span id="gWhen">ASRAIL · NUEVO ÁLBUM</span></div>
+    <div class="g-left">
     <div class="stage" aria-hidden="true">
       <div class="pdisc"><div class="pd-art" id="pdArt"></div><i class="pd-lbl"></i></div>
       <div class="g-cover" id="gCover">
@@ -345,6 +373,8 @@ const PERFIL = {
       </div>
     </div>
     <p class="g-read mono" id="gRead">◎ MUEVE LA MIRA SOBRE LA PORTADA</p>
+    </div>
+    <div class="g-right">
     <p class="g-kick mono">EL NUEVO ÁLBUM</p>
     <h2 class="g-title" id="gTitle" title="Toca para mezclar"></h2>
     <p class="g-date mono" id="gDate"></p>
@@ -353,6 +383,7 @@ const PERFIL = {
     <p class="g-step mono" id="gStep">HAZ PRE-SAVE EN TU PLATAFORMA</p>
     <ul class="g-plats" id="gPlats"></ul>
     <button class="g-skip mono" id="gSkip" type="button">ENTRAR A LA PÁGINA OFICIAL →</button>
+    </div>
   </div>
 </div>
 <script>
