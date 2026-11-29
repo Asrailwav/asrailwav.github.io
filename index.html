@@ -572,7 +572,10 @@ function seekInicio(){
   const go = () => { try { song.currentTime = LISTA[pista].inicio || 0; } catch(e){} };
   if (song.readyState >= 1) go(); else song.addEventListener("loadedmetadata", go, { once:true });
 }
-function hintSonando(){ if (playing && LISTA[pista]) $("hint").textContent = "♪ " + LISTA[pista].titulo.toUpperCase(); }
+function hintSonando(){
+  if (playing && LISTA[pista]) $("hint").textContent = "♪ " + LISTA[pista].titulo.toUpperCase();
+  if (playing && ctx && typeof getBuf === "function") setTimeout(() => getBuf(pista), 400);   // prepara el scratch de esta canción
+}
 if (LISTA.length) {
   song = new Audio(LISTA[0].archivo);
   song.preload = "auto"; song.preservesPitch = false;
@@ -752,18 +755,81 @@ function setPlaying(p){
 const centerAngle = e => { const r = vinyl.getBoundingClientRect();
   return Math.atan2(e.clientY - (r.top + r.height/2), e.clientX - (r.left + r.width/2)) * 180 / Math.PI; };
 let moved = 0;
-vinyl.addEventListener("pointerdown", e => { dragging = true; moved = 0; lastA = centerAngle(e); vinyl.setPointerCapture(e.pointerId); vinyl.style.cursor = "grabbing"; });
+/* ---------- Disco = la canción: girarlo adelanta o regresa (y suena hacia adelante o al revés) ---------- */
+const SEG_POR_VUELTA = 5;                 // segundos de música por cada vuelta completa del disco
+const bufs = new Map();                   // canciones ya preparadas para el scratch
+let scrubbing = false, sIdx = 0, sPos = 0, lastG = 0, sPend = false;
+function getBuf(i){
+  if (bufs.has(i)) return bufs.get(i);
+  const p = fetch(LISTA[i].archivo).then(r => r.arrayBuffer()).then(ab => ctx.decodeAudioData(ab)).then(dec => {
+    // copia en mono y a media resolución (pesa menos en el celular) + otra copia al revés
+    const L = Math.floor(dec.length / 2), sr = dec.sampleRate / 2, ch = dec.numberOfChannels;
+    const fwd = ctx.createBuffer(1, L, sr), rev = ctx.createBuffer(1, L, sr), f = fwd.getChannelData(0), r = rev.getChannelData(0);
+    const c0 = dec.getChannelData(0), c1 = ch > 1 ? dec.getChannelData(1) : c0;
+    for (let j = 0; j < L; j++) f[j] = (c0[2 * j] + c1[2 * j]) * .5;
+    for (let j = 0; j < L; j++) r[j] = f[L - 1 - j];
+    const o = { fwd, rev, dur: L / sr }; bufs.set(i, o);
+    for (const k of bufs.keys()) if (bufs.size > 2 && k !== i && k !== pista) bufs.delete(k);   // guarda pocas en memoria
+    return o;
+  }).catch(() => { bufs.delete(i); return null; });
+  bufs.set(i, p); return p;
+}
+const bufListo = i => { const b = bufs.get(i); return b && !(b instanceof Promise) ? b : null; };
+const mmss = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+function grano(dt){
+  const b = bufListo(sIdx); if (!b || !ctx) return;
+  const now = performance.now(), el = Math.min(.12, Math.max(.022, (now - lastG) / 1000)); lastG = now;
+  const src = ctx.createBufferSource(), g = ctx.createGain(), len = Math.abs(dt);
+  const rate = Math.min(4, Math.max(.06, len / el));
+  const ini = dt > 0 ? sPos : b.dur - sPos;               // al revés se lee la copia invertida
+  src.buffer = dt > 0 ? b.fwd : b.rev; src.playbackRate.value = rate;
+  const t = ctx.currentTime, d = len / rate * 1.12;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.05, t + .006);
+  g.gain.setValueAtTime(1.05, t + Math.max(.007, d - .012)); g.gain.linearRampToValueAtTime(0, t + d);
+  src.connect(g).connect(analyser || ctx.destination);
+  src.start(t, Math.max(0, Math.min(b.dur - .01, ini)), len * 1.12 + .01); src.stop(t + d + .02);
+}
+function scrubStart(){
+  if (!playing || !song || !LISTA.length) return;
+  scrubbing = true; sIdx = pista; sPos = song.currentTime || 0; lastG = performance.now();
+  song.pause(); getBuf(sIdx);
+}
+function scrubMove(d){
+  const b = bufListo(sIdx); if (!b || sPend) return;
+  const dt = d / 360 * SEG_POR_VUELTA;
+  grano(dt); sPos += dt;
+  if (sPos > b.dur) {                                     // pasó al final: siguiente canción
+    if (sIdx < LISTA.length - 1) { sIdx++; sPos = 0; sPend = true; Promise.resolve(getBuf(sIdx)).then(() => sPend = false); }
+    else sPos = b.dur - .3;
+  } else if (sPos < 0) {                                  // regresó antes del inicio: canción anterior
+    if (sIdx > 0) { sIdx--; sPend = true; const over = sPos;
+      Promise.resolve(getBuf(sIdx)).then(nb => { sPos = nb ? Math.max(0, nb.dur + over) : 0; sPend = false; }); }
+    else sPos = 0;
+  }
+  const nb = bufListo(sIdx);
+  $("hint").textContent = (dt >= 0 ? "⏩ " : "⏪ ") + mmss(Math.max(0, sPos)) + (nb ? " / " + mmss(nb.dur) : "") + " · " + LISTA[sIdx].titulo.toUpperCase();
+}
+function scrubEnd(seguir){
+  if (!scrubbing) return; scrubbing = false;
+  if (!seguir) return;
+  if (sIdx !== pista) { pista = sIdx; song.src = LISTA[pista].archivo; }
+  const go = () => { try { song.currentTime = Math.max(0, sPos); } catch(e){} song.playbackRate = 1; song.play().catch(() => {}); };
+  if (song.readyState >= 1 && song.src.endsWith(LISTA[pista].archivo)) go(); else song.addEventListener("loadedmetadata", go, { once:true });
+  setTimeout(hintSonando, 900);
+}
+vinyl.addEventListener("pointerdown", e => { dragging = true; moved = 0; lastA = centerAngle(e); vinyl.setPointerCapture(e.pointerId); vinyl.style.cursor = "grabbing"; scrubStart(); });
 vinyl.addEventListener("pointermove", e => {
   if (!dragging) return;
   const a = centerAngle(e); let d = a - lastA; if (d > 180) d -= 360; if (d < -180) d += 360;
   angle += d; speed = d; lastA = a; moved += Math.abs(d);
   energy = Math.min(1.6, energy + Math.abs(d) / 40);
   if (playing && ytOk) ytRate(Math.abs(d) / 3.2);   // scratch sobre la canción de YouTube
-  else if (playing && song) {                  // scratch real sobre tu canción
-    song.playbackRate = Math.max(.25, Math.min(3, Math.abs(d) / 3.2 || .25));
-  } else if (Math.abs(d) > 6) note(Math.floor(Math.random() * 5), .08, .04, "sawtooth");
+  else if (scrubbing) scrubMove(d);                 // la canción avanza o retrocede con el disco
+  else if (Math.abs(d) > 6) note(Math.floor(Math.random() * 5), .08, .04, "sawtooth");
 });
-vinyl.addEventListener("pointerup", () => { dragging = false; vinyl.style.cursor = ""; if (song) song.playbackRate = 1; if (playing) ytRate(1); if (moved < 6) setPlaying(!playing); });
+function soltar(){ if (!dragging) return; dragging = false; vinyl.style.cursor = ""; scrubEnd(moved >= 6); if (playing) ytRate(1); if (moved < 6) setPlaying(!playing); }
+vinyl.addEventListener("pointerup", soltar);
+vinyl.addEventListener("pointercancel", soltar);
 vinyl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPlaying(!playing); } });
 
 /* ---------- Osciloscopio de fondo (reacciona al mouse/dedo) ---------- */
@@ -782,7 +848,7 @@ const root = document.documentElement, letters = () => h1.querySelectorAll("span
 function frame(){
   t += 0.016;
   // música -> movimiento
-  if (analyser && playing && song && !song.paused) {
+  if (analyser && playing && song && (!song.paused || scrubbing)) {
     analyser.getByteFrequencyData(freq); analyser.getByteTimeDomainData(wave);
     let bass = 0; for (let i = 1; i < 12; i++) bass += freq[i]; bass /= 11 * 255;
     level += (Math.max(0, bass - .35) / .65 * 1.4 - level) * .35;
