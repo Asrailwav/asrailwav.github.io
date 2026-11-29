@@ -37,7 +37,7 @@ const PERFIL = {
   // Texto de la banda que se desliza (marquesina)
   banda:   "FUNDAMENTORS sale el 5 de diciembre<em>✦</em>Haz pre-save en Spotify y Apple Music",
   velocidadBanda: 40,   // qué tan rápido corre la banda (más bajo = más lento). Antes iba a ~200.
-  foto:    "logo.jpg",   // imagen del centro del disco
+  foto:    "portada.jpg",   // imagen del centro del disco (la portada del álbum)
 
   // 🎵 Canción del tocadiscos: el .mp3 que está junto a index.html y el segundo en el que empieza.
   //    Si lo dejas vacío ("") o no encuentra el archivo, suena un beat de demo.
@@ -100,6 +100,14 @@ const PERFIL = {
   .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 
   /* Fondo: osciloscopio + grano */
+  /* Fondo: la portada del álbum difuminada, respirando lento y reaccionando a la música */
+  #art{position:fixed;inset:-12%;z-index:0;pointer-events:none;background:center/cover;
+    filter:blur(42px) saturate(1.15) brightness(calc(.26 + var(--lv,0) * .14));animation:drift 38s ease-in-out infinite alternate}
+  @keyframes drift{0%{transform:scale(1.08) translate(0,0) rotate(0)}50%{transform:scale(1.18) translate(-3%,2%) rotate(1.5deg)}
+    100%{transform:scale(1.12) translate(3%,-2%) rotate(-1deg)}}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 30%, transparent 0 35%, rgba(6,7,8,.65) 100%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px)}
   #scope{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
   body::after{content:"";position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.07;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -140,18 +148,17 @@ const PERFIL = {
     transform:rotate(-24deg);transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
   .playing .arm{transform:rotate(0deg)}
 
-  /* Nombre glitch */
-  h1{margin-top:40px;text-align:center;font-size:clamp(66px,23vw,112px);line-height:.88;font-weight:700;letter-spacing:-3px;
-    position:relative;cursor:default;user-select:none;filter:drop-shadow(0 0 22px rgba(255,255,255,.12))}
-  h1 span{display:inline-block;transition:transform .25s cubic-bezier(.3,1.6,.5,1);
-    background:linear-gradient(180deg,#ffffff 0%,#e9eaec 45%,#9a9ea5 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  h1 span{transform:translateY(calc(var(--b,0) * -10px)) scaleY(calc(1 + var(--b,0) * .1))}
-  h1 span:nth-child(even){background-image:linear-gradient(180deg,#c9ccd1 0%,#8d9198 55%,#5a5e65 100%)}
-  h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;opacity:0}
-  h1.glitch::before{opacity:.8;color:var(--red);transform:translate(-3px,1px);clip-path:inset(20% 0 55% 0);animation:g1 .3s steps(2) 2}
-  h1.glitch::after{opacity:.8;color:#3df;transform:translate(3px,-1px);clip-path:inset(60% 0 10% 0);animation:g2 .3s steps(2) 2}
-  @keyframes g1{50%{clip-path:inset(5% 0 75% 0)}}
-  @keyframes g2{50%{clip-path:inset(40% 0 35% 0)}}
+  /* Nombre con letras recortadas (estilo de la portada del álbum) */
+  h1{margin-top:44px;display:flex;justify-content:center;gap:clamp(3px,1.2vw,7px);font-size:clamp(40px,12.5vw,70px);line-height:1;
+    font-weight:700;cursor:pointer;user-select:none;position:relative}
+  h1 span{display:inline-grid;place-items:center;min-width:1.02em;height:1.4em;padding:0 .1em;
+    box-shadow:0 4px 12px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.14);
+    transform:translateY(calc(var(--b,0) * -14px)) rotate(calc(var(--r,0deg) + var(--b,0) * 6deg)) scale(calc(1 + var(--b,0) * .12));
+    transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+  h1 span.pegar{animation:pegar .42s cubic-bezier(.2,1.4,.4,1) backwards}
+  @keyframes pegar{0%{transform:translateY(-26px) rotate(calc(var(--r) * -2)) scale(1.5);opacity:0}100%{opacity:1}}
+  h1 span.flip{animation:flip .38s ease}
+  @keyframes flip{50%{transform:rotateY(90deg) rotate(var(--r))}}
   .handle{text-align:center;margin-top:10px;font-size:13px;color:var(--muted)}
   .handle b{color:var(--ink);font-weight:600}
 
@@ -228,7 +235,7 @@ const PERFIL = {
     .hero{grid-area:hero;position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;align-items:center;padding:22px 0 10px}
     .hero .vinyl-wrap{--k:1.42;margin-top:48px}
     .hero .hint{bottom:-30px}
-    .hero h1{margin-top:58px;font-size:clamp(96px,9.5vw,138px);letter-spacing:-4px}
+    .hero h1{margin-top:60px;font-size:clamp(52px,5.2vw,70px)}
     .hero .handle{font-size:14px;margin-top:16px}
     .side{grid-area:side;padding-top:34px}
     .side .ps-card{margin-top:0;padding:14px}
@@ -240,7 +247,7 @@ const PERFIL = {
   }
   @media (min-width:900px) and (max-height:800px){
     .hero .vinyl-wrap{--k:1.1;margin-top:34px}
-    .hero h1{margin-top:44px;font-size:clamp(80px,7.5vw,112px)}
+    .hero h1{margin-top:46px;font-size:clamp(46px,4.6vw,60px)}
   }
 
   /* ===== Intro PRE-SAVE ===== */
@@ -364,7 +371,7 @@ const PERFIL = {
 
   /* Tarjeta de pre-save dentro de la página */
   .ps-card{display:flex;align-items:center;gap:14px;margin-top:26px;padding:12px;border:1px solid var(--line);border-radius:8px;
-    background:#0b0c0e;color:var(--ink);text-decoration:none;position:relative;overflow:hidden;transition:border-color .2s}
+    background:rgba(10,11,13,.7);backdrop-filter:blur(8px);color:var(--ink);text-decoration:none;position:relative;overflow:hidden;transition:border-color .2s}
   .ps-card:hover{border-color:var(--ink)}
   .ps-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.08) 50%,transparent 65%);
     background-size:250% 100%;animation:shine 4.5s ease-in-out infinite}
@@ -374,13 +381,14 @@ const PERFIL = {
     transform:translateX(30%);transition:transform .5s cubic-bezier(.2,.9,.2,1)}
   .ps-card:hover .ps-art i{transform:translateX(48%) rotate(90deg)}
   .ps-txt{flex:1;min-width:0;padding-left:12px}
-  .ps-txt small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted)}
+  .ps-txt small{display:block;font-size:10px;letter-spacing:1.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ps-txt strong{display:block;font-size:17px;letter-spacing:-.3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ps-go{flex:none;font-size:11px;letter-spacing:1px;padding:9px 11px;border-radius:999px;background:var(--ink);color:#000;font-weight:600}
 
 </style>
 </head>
 <body>
+<div id="art" aria-hidden="true"></div>
 <canvas id="scope"></canvas>
 <div id="yt"></div>
 
@@ -502,6 +510,25 @@ function note(i, dur = .35, vol = .08, type = "triangle"){
   g.gain.linearRampToValueAtTime(vol, ctx.currentTime + .01);
   g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + dur);
   o.connect(f).connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+}
+// Sonidos de papel y tijera (solo con el sonido encendido)
+function papel(pitch = 1){
+  if (!soundOn || !ctx) return;
+  const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
+  const b = ctx.createBuffer(1, ctx.sampleRate * .18, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .3 ? 1 : .25);
+  n.buffer = b; f.type = "bandpass"; f.frequency.value = 2400 * pitch; f.Q.value = .8;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+  n.connect(f).connect(g).connect(ctx.destination); n.start(t);
+}
+function tijera(){
+  if (!soundOn || !ctx) return;
+  [0, .055].forEach((dt, j) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + dt;
+    o.type = "square"; o.frequency.setValueAtTime(j ? 2600 : 3400, t); o.frequency.exponentialRampToValueAtTime(900, t + .03);
+    g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .04);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .05);
+  });
 }
 function ensureCtx(){
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -650,9 +677,23 @@ function musicStop(){
 
 /* ---------- Perfil ---------- */
 $("label").style.backgroundImage = "url('" + PERFIL.foto + "')";
+$("art").style.backgroundImage = "url('" + (PERFIL.presave && PERFIL.presave.portada || PERFIL.foto) + "')";
 const h1 = $("nombre");
-h1.dataset.t = PERFIL.nombre.toUpperCase();
-h1.innerHTML = [...PERFIL.nombre.toUpperCase()].map(c => "<span>" + c + "</span>").join("");
+h1.setAttribute("aria-label", PERFIL.nombre);
+// Letras recortadas como en la portada de FUNDAMENTORS
+const RECORTE_PAPEL = [["#f1e9d2","#111"],["#111","#f1e9d2"],["#c8302b","#fff"],["#f2c230","#111"],["#2f5f8a","#fff"],["#fbf8ef","#111"],["#e8dfc7","#c8302b"]];
+const RECORTE_FUENTE = [["Georgia,'Times New Roman',serif",""],["'Space Grotesk',sans-serif",""],["'JetBrains Mono',monospace",""],["'Times New Roman',serif","italic"],["Impact,'Arial Black',sans-serif",""]];
+function vestir(sp, prevK){
+  let k; do { k = Math.floor(Math.random() * RECORTE_PAPEL.length); } while (k === prevK);
+  const [bg, fg] = RECORTE_PAPEL[k], [ff, st] = RECORTE_FUENTE[Math.floor(Math.random() * RECORTE_FUENTE.length)];
+  const c = sp.dataset.c;
+  sp.style.background = bg; sp.style.color = fg; sp.style.fontFamily = ff; sp.style.fontStyle = st;
+  sp.style.setProperty("--r", (Math.random() * 14 - 7).toFixed(1) + "deg");
+  sp.textContent = Math.random() < .25 ? c.toLowerCase() : c;
+  sp.dataset.k = k; return k;
+}
+h1.innerHTML = [...PERFIL.nombre.toUpperCase()].map(c => '<span aria-hidden="true" data-c="' + c + '"></span>').join("");
+let _pk = -1; h1.querySelectorAll("span").forEach((sp, i) => { _pk = vestir(sp, _pk); sp.classList.add("pegar"); sp.style.animationDelay = (.2 + i * .08) + "s"; });
 $("handle").innerHTML = "<b>" + PERFIL.usuario + "</b> · " + PERFIL.genero;
 const P0 = PERFIL.presave, salio = P0 && P0.activo && P0.estreno && Date.now() >= new Date(P0.estreno).getTime();
 const mqTxt = ((salio ? P0.album + " ya disponible<em>✦</em>Escúchalo en Spotify y Apple Music" : PERFIL.banda) + "<em>✦</em>").repeat(4);
@@ -663,17 +704,23 @@ mqSpeed(); addEventListener("resize", mqSpeed);
 if (document.fonts) document.fonts.ready.then(mqSpeed);
 $("footer").textContent = "© " + new Date().getFullYear() + " " + PERFIL.usuario.toUpperCase() + " — TODOS LOS DERECHOS RESERVADOS";
 
-// Letras que saltan al pasar el mouse + glitch
+// Letras: al pasar el dedo/mouse se levantan con sonido de papel; al tocar el nombre se vuelven a recortar todas
 h1.querySelectorAll("span").forEach((s, i) => {
   s.addEventListener("pointerenter", () => {
-    s.style.transform = "translateY(-12px) rotate(" + (Math.random() * 16 - 8) + "deg)";
-    note(i + 2, .25, .05, "sine");
-    setTimeout(() => s.style.transform = "", 260);
+    s.style.transform = "translateY(-14px) rotate(" + (Math.random() * 24 - 12) + "deg) scale(1.1)";
+    papel(.9 + i * .12); note(i + 2, .3, .045, "triangle");
+    setTimeout(() => s.style.transform = "", 280);
   });
 });
-function glitch(){ h1.classList.remove("glitch"); void h1.offsetWidth; h1.classList.add("glitch"); }
-h1.addEventListener("click", glitch);
-if (!reduce) setInterval(glitch, 5200);
+function recambio(sp){ sp.classList.remove("flip", "pegar"); void sp.offsetWidth; sp.style.animationDelay = "0s"; sp.classList.add("flip");
+  setTimeout(() => vestir(sp, +sp.dataset.k), 190); }
+// "glitch" ahora = una letra se voltea y aparece recortada de otra revista
+function glitch(){ const L = h1.querySelectorAll("span"); recambio(L[Math.floor(Math.random() * L.length)]); }
+h1.addEventListener("click", () => {
+  h1.querySelectorAll("span").forEach((sp, i) => setTimeout(() => { recambio(sp); tijera(); note(i + 1, .2, .04, "square"); }, i * 70));
+  energy = 1.6;
+});
+setInterval(glitch, 3400);
 
 /* ---------- Vinilo: gira, se arrastra (scratch) y acelera ---------- */
 const vinyl = $("vinyl"), deck = $("deck");
@@ -758,7 +805,7 @@ function frame(){
         + Math.sin(u * 7 + t) * amp * .3;
       x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
     }
-    g.strokeStyle = "rgba(255,255,255," + (0.16 - k * 0.04) + ")";
+    g.strokeStyle = "rgba(241,233,210," + (0.2 - k * 0.05) + ")";
     g.lineWidth = (k === 0 ? 1.6 : 1) * dpr;
     g.shadowColor = "rgba(255,255,255,.5)"; g.shadowBlur = k === 0 ? 12 * dpr : 0;
     g.stroke();
