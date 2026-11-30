@@ -78,7 +78,7 @@ const PERFIL = {
   },
 
   links: [
-    { texto: "YouTube",      icono: "youtube",    url: "https://www.youtube.com/@asrail7881" },
+    { texto: "YouTube",      icono: "youtube",    url: "https://www.youtube.com/@asrailwav" },
     { texto: "Instagram",    icono: "instagram",  url: "https://www.instagram.com/asrail.wav" },
     { texto: "Facebook",     icono: "facebook",   url: "https://www.facebook.com/share/1DwtmEspJx/" },
     { texto: "TikTok",       icono: "tiktok",     url: "" },
@@ -945,7 +945,8 @@ if (d && d.youtubeId) {
   v.innerHTML = '<img src="https://img.youtube.com/vi/' + d.youtubeId + '/hqdefault.jpg" alt="" onerror="this.remove()">' +
     '<div class="ov"><span class="tt mono">▶ ' + PERFIL.usuario + '</span><span class="pl"><svg width="18" height="18" viewBox="0 0 24 24" fill="#000"><path d="M8 5v14l11-7z"/></svg></span></div>';
   const play = () => { setPlaying(false); v.innerHTML = '<iframe src="https://www.youtube.com/embed/' + d.youtubeId +
-    '?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'; };
+    '?autoplay=1&playsinline=1&rel=0" title="' + d.titulo + '" referrerpolicy="strict-origin-when-cross-origin"' +
+    ' allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; };
   v.addEventListener("click", play, { once:true });
   v.addEventListener("keydown", e => { if (e.key === "Enter") play(); }, { once:true });
 } else { $("destSec").remove(); $("video").remove(); }
