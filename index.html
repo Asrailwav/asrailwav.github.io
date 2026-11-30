@@ -65,8 +65,9 @@ const PERFIL = {
     activo: true,
     album:  "FUNDAMENTORS",
     // Fecha y hora de estreno (hora de Guatemala, -06:00). Al llegar, la página cambia sola a "YA DISPONIBLE".
-    estreno: "2026-12-05T00:00:00-06:00",
+    estreno: "2026-12-05T17:00:00-06:00",   // 5 dic 2026, 5:00 p.m. hora de Guatemala (CST), según Amuse
     fechaTexto: "5 de diciembre",
+    horaTexto: "5:00 p.m.",
     texto:  "Haz pre-save ahora y el álbum llegará solo a tu biblioteca el día del estreno.",
     textoEstrenado: "Ya está disponible. Escúchalo completo en tu plataforma.",
     url:    "https://share.amuse.io/album/asrail-fundamentors",
@@ -1028,7 +1029,7 @@ if (gate) {
 
   if (estreno) {
     $("gWhen").textContent = "SALE " + PS.fechaTexto.toUpperCase();
-    $("gDate").textContent = "SALE EL " + PS.fechaTexto.toUpperCase();
+    $("gDate").textContent = "SALE EL " + PS.fechaTexto.toUpperCase() + (PS.horaTexto ? " · " + PS.horaTexto.toUpperCase() : "");
   } else { $("gDate").remove(); $("cd").remove(); }
   $("gBg").style.backgroundImage = "url('" + PS.portada + "')";
   // El nombre del álbum con letras recortadas, pegadas una por una (como en la portada)
