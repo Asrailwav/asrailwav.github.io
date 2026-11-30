@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bella Essence · Tu esencia es sentirte bella</title>
+<meta name="description" content="Bella Essence Guatemala — cuidado personal y belleza. Productos importados: cremas, splashes, maquillaje y bath & body. Pedidos por mensaje.">
+<meta property="og:title" content="Bella Essence">
+<meta property="og:description" content="Tu esencia es sentirte bella. Cremas, splashes, maquillaje y bath & body importados.">
+<meta name="theme-color" content="#f4ede3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   ✏️  EDITA SOLO ESTA PARTE
+   - Precios en quetzales (solo el número).
+   - categoria: "makeup" | "duos" | "cremas" | "splash" | "bath"
+   - foto: deja "" para usar el diseño de muestra, o pon el nombre de un
+     archivo que subas a esta carpeta, ej. foto: "crema-vainilla.jpg"
+   - etiqueta: texto pequeño opcional ("Nuevo", "Más vendido", "Promo")
+   ===================================================================== */
+const TIENDA = {
+  instagram: "bella_essence_gt",
+  facebook:  "https://www.facebook.com/",          // ← pega aquí el link de la página
+  whatsapp:  "",                                    // ← ej. "50212345678" (vacío = se oculta)
+};
+
+const PRODUCTOS = [
+  { nombre: "Set de sombras nude",       categoria: "makeup", precio: 99,  etiqueta: "Nuevo",       foto: "", tono: "#d9b8a0" },
+  { nombre: "Labial mate",               categoria: "makeup", precio: 55,  etiqueta: "",            foto: "", tono: "#b9726a" },
+  { nombre: "Brillo labial hidratante",  categoria: "makeup", precio: 55,  etiqueta: "",            foto: "", tono: "#e4a9a0" },
+  { nombre: "Dúo crema + splash · Vainilla", categoria: "duos", precio: 289, etiqueta: "Más vendido", foto: "", tono: "#e8d3b4" },
+  { nombre: "Dúo crema + splash · Floral",   categoria: "duos", precio: 289, etiqueta: "",           foto: "", tono: "#ecc6c6" },
+  { nombre: "Crema corporal · Coco",     categoria: "cremas", precio: 149, etiqueta: "",            foto: "", tono: "#efe4d2" },
+  { nombre: "Crema corporal · Rosas",    categoria: "cremas", precio: 149, etiqueta: "",            foto: "", tono: "#f0d2d2" },
+  { nombre: "Crema corporal · Ámbar",    categoria: "cremas", precio: 149, etiqueta: "Promo",       foto: "", tono: "#e3c79b" },
+  { nombre: "Body splash · Frutos rojos",categoria: "splash", precio: 159, etiqueta: "",            foto: "", tono: "#e2a5ad" },
+  { nombre: "Body splash · Brisa",       categoria: "splash", precio: 159, etiqueta: "",            foto: "", tono: "#c9d7d3" },
+  { nombre: "Gel de baño · Almendra",    categoria: "bath",   precio: 119, etiqueta: "",            foto: "", tono: "#e9dcc6" },
+  { nombre: "Exfoliante corporal",       categoria: "bath",   precio: 129, etiqueta: "Nuevo",       foto: "", tono: "#dcc3a8" },
+];
+/* ===================================================================== */
+</script>
+
+<style>
+:root{
+  --cream:#f6f0e7; --cream-2:#efe5d6; --paper:#fbf8f3;
+  --ink:#3a302a; --ink-soft:#6e6259; --gold:#b08d57; --gold-soft:#d6bf94;
+  --line:rgba(58,48,42,.14); --shadow:0 18px 40px -24px rgba(70,50,30,.35);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Jost",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.eyebrow{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.1}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(246,240,231,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:40px;height:40px;flex:none}
+.brand-name{font-family:var(--serif);font-size:1.35rem;letter-spacing:.28em;line-height:1}
+.brand-name small{display:block;font-family:var(--sans);font-size:.55rem;letter-spacing:.5em;color:var(--ink-soft);margin-top:4px}
+.nav-links{display:flex;gap:30px;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase}
+.nav-links a{position:relative;padding:4px 0}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--gold);transition:width .3s}
+.nav-links a:hover::after{width:100%}
+.cart-btn{position:relative;display:flex;align-items:center;gap:8px;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase}
+.cart-btn svg{width:22px;height:22px}
+.cart-count{position:absolute;top:-6px;left:14px;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#fff;font-size:.68rem;display:grid;place-items:center;padding:0 5px;letter-spacing:0}
+.cart-count[data-n="0"]{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--paper),var(--cream))}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.55}
+.hero::before{width:520px;height:520px;right:-140px;top:-160px;background:radial-gradient(circle,var(--cream-2),transparent 70%)}
+.hero::after{width:380px;height:380px;left:-120px;bottom:-160px;background:radial-gradient(circle,#ead9c3,transparent 70%)}
+.hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:90px 20px 100px}
+.hero h1{font-size:clamp(2.8rem,6.5vw,5.2rem);letter-spacing:.12em;font-weight:400}
+.hero h1 span{display:block;font-size:.26em;letter-spacing:.9em;color:var(--ink-soft);margin-top:10px;font-family:var(--sans);font-weight:300}
+.hero .tagline{font-family:var(--serif);font-style:italic;font-size:1.6rem;margin:22px 0 30px;color:var(--ink-soft)}
+.hero p.lead{max-width:440px;color:var(--ink-soft)}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 30px;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;border:1px solid var(--ink);transition:.3s}
+.btn-dark{background:var(--ink);color:var(--paper)}
+.btn-dark:hover{background:var(--gold);border-color:var(--gold)}
+.btn-line:hover{background:var(--ink);color:var(--paper)}
+.hero-art{position:relative;aspect-ratio:4/5;max-width:400px;justify-self:center;width:100%}
+.hero-frame{position:absolute;inset:0;border:1px solid var(--gold-soft);border-radius:200px 200px 6px 6px;transform:translate(18px,18px)}
+.hero-card{position:absolute;inset:0;border-radius:200px 200px 6px 6px;background:linear-gradient(160deg,#fff 0%,var(--cream-2) 100%);box-shadow:var(--shadow);display:grid;place-items:center;overflow:hidden}
+.hero-card .big-mark{width:62%;opacity:.95}
+.hero-card .stamp{position:absolute;bottom:28px;left:0;right:0;text-align:center;font-family:var(--serif);font-style:italic;color:var(--ink-soft)}
+
+/* ---------- strip ---------- */
+.strip{border-block:1px solid var(--line);background:var(--paper)}
+.strip ul{list-style:none;display:flex;justify-content:space-around;flex-wrap:wrap;gap:18px;padding:22px 20px;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
+.strip li{display:flex;align-items:center;gap:10px}
+.strip li::before{content:"✦";color:var(--gold)}
+
+/* ---------- sections ---------- */
+section.block{padding:96px 0}
+.head{text-align:center;margin-bottom:48px}
+.head h2{font-size:clamp(2.1rem,4vw,3rem);margin-top:10px}
+.head p{color:var(--ink-soft);margin-top:10px}
+
+/* categories */
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;cursor:pointer}
+.cat-ring{width:100%;max-width:150px;aspect-ratio:1;border-radius:50%;padding:6px;border:1px solid var(--gold-soft);transition:.35s}
+.cat-ring div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:1.05rem;font-style:italic;color:var(--ink-soft)}
+.cat:hover .cat-ring,.cat.on .cat-ring{border-color:var(--gold);transform:translateY(-4px)}
+.cat span{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase}
+
+/* filters + products */
+.filters{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:40px}
+.chip{padding:9px 18px;border:1px solid var(--line);border-radius:30px;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;transition:.25s}
+.chip:hover{border-color:var(--gold)}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.card{background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;transition:.35s}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-4px)}
+.card-img{position:relative;aspect-ratio:1;overflow:hidden;display:grid;place-items:center}
+.card-img img{width:100%;height:100%;object-fit:cover}
+.card-img .tag{position:absolute;top:12px;left:12px;background:var(--paper);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;padding:5px 10px;color:var(--gold)}
+.bottle{width:38%;height:62%;position:relative}
+.bottle .cap{position:absolute;left:30%;right:30%;top:0;height:16%;background:var(--ink);opacity:.82;border-radius:3px 3px 0 0}
+.bottle .body{position:absolute;inset:16% 0 0 0;border-radius:10px;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 0 0 6px rgba(255,255,255,.25);display:grid;place-items:center}
+.bottle .body b{font-family:var(--serif);font-weight:500;font-size:.72rem;letter-spacing:.3em;color:var(--ink)}
+.bottle.jar{width:52%;height:40%}
+.bottle.jar .cap{left:0;right:0;height:30%;border-radius:6px 6px 2px 2px;background:var(--gold)}
+.bottle.jar .body{inset:30% 4% 0 4%}
+.bottle.palette{width:62%;height:44%}
+.bottle.palette .cap{display:none}
+.bottle.palette .body{inset:0;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;border-radius:6px;background:rgba(255,255,255,.75)}
+.bottle.palette .body i{display:block;width:100%;border-radius:50%;aspect-ratio:1}
+.card-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card-cat{font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.card h3{font-size:1.25rem}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px}
+.price{font-family:var(--serif);font-size:1.35rem}
+.add{width:40px;height:40px;border:1px solid var(--ink);display:grid;place-items:center;transition:.25s;font-size:1.3rem;line-height:1}
+.add:hover{background:var(--ink);color:var(--paper)}
+.add.done{background:var(--gold);border-color:var(--gold);color:#fff}
+
+/* about */
+.about{background:var(--paper);border-block:1px solid var(--line)}
+.about-inner{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:center}
+.about-art{aspect-ratio:1;border-radius:50%;border:1px solid var(--gold-soft);display:grid;place-items:center;padding:14%;max-width:380px;justify-self:center;width:100%;background:radial-gradient(circle,#fff,var(--cream))}
+.about h2{font-size:clamp(2rem,4vw,2.8rem);margin:10px 0 22px}
+.about p{color:var(--ink-soft);margin-bottom:16px}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+.values div{border-top:1px solid var(--gold-soft);padding-top:14px}
+.values b{display:block;font-family:var(--serif);font-size:1.15rem;font-weight:500}
+.values small{color:var(--ink-soft);font-size:.82rem}
+
+/* how to order */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;counter-reset:s}
+.step{border:1px solid var(--line);padding:34px 28px;background:var(--paper);position:relative}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:var(--serif);font-size:2.6rem;color:var(--gold-soft);display:block;margin-bottom:10px}
+.step h3{font-size:1.35rem;margin-bottom:8px}
+.step p{color:var(--ink-soft);font-size:.95rem}
+
+/* footer */
+footer{background:var(--ink);color:#e9dfd2;padding:70px 0 30px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+footer .brand-name{color:#fff}
+footer .brand-name small{color:#bfb2a3}
+footer h4{font-family:var(--sans);font-weight:400;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:16px}
+footer ul{list-style:none;display:grid;gap:8px;font-size:.92rem}
+footer a:hover{color:var(--gold-soft)}
+.copy{border-top:1px solid rgba(255,255,255,.12);margin-top:50px;padding-top:22px;font-size:.78rem;color:#a99c8d;text-align:center}
+
+/* cart drawer */
+.overlay{position:fixed;inset:0;background:rgba(30,22,16,.4);opacity:0;pointer-events:none;transition:.3s;z-index:40}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--paper);z-index:50;transform:translateX(100%);transition:.4s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
+body.cart-open .overlay{opacity:1;pointer-events:auto}
+body.cart-open .drawer{transform:none}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid var(--line)}
+.drawer-head h3{font-size:1.6rem}
+.close{font-size:1.6rem;line-height:1}
+.items{flex:1;overflow:auto;padding:10px 24px}
+.item{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.item .sw{width:54px;height:54px;border-radius:4px}
+.item h5{font-family:var(--serif);font-size:1.05rem;font-weight:500;line-height:1.2}
+.item small{color:var(--ink-soft)}
+.qty{display:flex;align-items:center;border:1px solid var(--line)}
+.qty button{width:28px;height:28px}
+.qty span{min-width:22px;text-align:center;font-size:.9rem}
+.empty{text-align:center;color:var(--ink-soft);padding:60px 0;font-family:var(--serif);font-style:italic;font-size:1.2rem}
+.drawer-foot{padding:22px 24px;border-top:1px solid var(--line);display:grid;gap:12px}
+.total{display:flex;justify-content:space-between;font-family:var(--serif);font-size:1.5rem}
+.drawer-foot .btn{width:100%}
+.note{font-size:.78rem;color:var(--ink-soft);text-align:center}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);background:var(--ink);color:var(--paper);padding:12px 22px;font-size:.85rem;opacity:0;transition:.35s;z-index:60;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.fade{opacity:0;transform:translateY(22px);transition:opacity .8s,transform .8s}
+.fade.in{opacity:1;transform:none}
+
+/* responsive */
+@media (max-width:980px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .cats{grid-template-columns:repeat(5,1fr);gap:10px}
+}
+@media (max-width:760px){
+  .nav-links{display:none}
+  .wrap{padding:0 16px}
+  .hero-inner{grid-template-columns:1fr;padding:56px 16px 70px;text-align:center}
+  .hero p.lead{margin:0 auto}
+  .btns{justify-content:center}
+  .hero-art{max-width:280px;order:-1}
+  .grid{grid-template-columns:repeat(2,1fr);gap:14px}
+  .card-body{padding:14px}
+  .card h3{font-size:1.08rem}
+  .cats{display:flex;overflow-x:auto;gap:16px;padding-bottom:6px;scrollbar-width:none}
+  .cat{flex:0 0 96px}
+  .about-inner,.steps,.foot{grid-template-columns:1fr}
+  .about-inner{gap:40px}
+  .values{grid-template-columns:1fr}
+  section.block{padding:70px 0}
+  .brand-name{font-size:1.1rem}
+  .cart-btn .lbl{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.fade{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- Logo (monograma de muestra). Para usar el logo real, cambia este SVG por: <img src="logo.png" alt="Bella Essence"> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="47" fill="none" stroke="#b08d57" stroke-width="1.2"/>
+    <circle cx="50" cy="50" r="42" fill="none" stroke="#d6bf94" stroke-width=".6"/>
+    <!-- silueta de perfil en línea -->
+    <path d="M58 22c-9-4-21 0-24 11-2 6 0 11 1 14l-4 7c-1 2 0 3 2 3h3l-1 5c0 3 2 4 5 4h4l1 8c0 3 3 4 6 4" fill="none" stroke="#b08d57" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58 22c8 4 12 12 11 22-1 9-6 15-6 23 0 6 3 10 7 12" fill="none" stroke="#b08d57" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M60 26c5 5 6 12 4 19" fill="none" stroke="#d6bf94" stroke-width="1" stroke-linecap="round"/>
+    <path d="M41 46c2-1 4-1 5 0" fill="none" stroke="#b08d57" stroke-width="1.2" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header>
+  <div class="wrap nav">
+    <a href="#inicio" class="brand" aria-label="Bella Essence, inicio">
+      <svg class="brand-mark"><use href="#mark"/></svg>
+      <span class="brand-name">BELLA<small>ESSENCE</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#productos">Productos</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#pedidos">Cómo pedir</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <button class="cart-btn" id="openCart" aria-label="Abrir pedido">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="cart-count" id="cartCount" data-n="0">0</span>
+      <span class="lbl">Mi pedido</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="wrap hero-inner">
+      <div class="fade">
+        <p class="eyebrow">Cuidado personal &amp; belleza · Guatemala</p>
+        <h1 style="margin-top:18px">BELLA<span>ESSENCE</span></h1>
+        <p class="tagline">Tu esencia es sentirte bella.</p>
+        <p class="lead">Cremas corporales, splashes, maquillaje y bath &amp; body. Productos importados y garantizados, elegidos para consentirte todos los días.</p>
+        <div class="btns">
+          <a href="#productos" class="btn btn-dark">Ver productos</a>
+          <a href="#" class="btn btn-line" data-ig>Escríbenos</a>
+        </div>
+      </div>
+      <div class="hero-art fade">
+        <div class="hero-frame"></div>
+        <div class="hero-card">
+          <svg class="big-mark"><use href="#mark"/></svg>
+          <div class="stamp">importados y garantizados</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <ul>
+      <li>Productos importados</li>
+      <li>100% originales</li>
+      <li>Pedidos por mensaje</li>
+      <li>Envíos en Guatemala</li>
+    </ul>
+  </div>
+
+  <section class="block" id="productos">
+    <div class="wrap">
+      <div class="head fade">
+        <p class="eyebrow">Colecciones</p>
+        <h2>Encuentra tu esencia</h2>
+      </div>
+
+      <div class="cats fade" id="cats"></div>
+
+      <div class="head fade" style="margin:80px 0 30px">
+        <p class="eyebrow">Tienda</p>
+        <h2>Nuestros favoritos</h2>
+        <p>Agrega tus productos y envíanos tu pedido con un solo toque.</p>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="block about" id="nosotros">
+    <div class="wrap about-inner">
+      <div class="about-art fade"><svg style="width:100%;height:100%"><use href="#mark"/></svg></div>
+      <div class="fade">
+        <p class="eyebrow">¿Quiénes somos?</p>
+        <h2>Belleza que se siente, calidad que se nota</h2>
+        <p>Somos una marca enfocada en el cuidado personal. Seleccionamos productos importados de calidad para que cada rutina sea un momento para ti.</p>
+        <p>Creemos que sentirte bella empieza por dentro, y que los pequeños detalles —un aroma, una textura, un color— hacen la diferencia.</p>
+        <div class="values">
+          <div><b>Calidad</b><small>Productos originales y garantizados.</small></div>
+          <div><b>Cercanía</b><small>Te asesoramos por mensaje.</small></div>
+          <div><b>Detalle</b><small>Cada pedido va con cariño.</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="pedidos">
+    <div class="wrap">
+      <div class="head fade">
+        <p class="eyebrow">Fácil y rápido</p>
+        <h2>¿Cómo hacer tu pedido?</h2>
+      </div>
+      <div class="steps">
+        <div class="step fade"><h3>Elige</h3><p>Agrega a tu pedido los productos que te encanten.</p></div>
+        <div class="step fade"><h3>Envía</h3><p>Toca “Enviar pedido” y tu lista se copia para mandarla por mensaje directo.</p></div>
+        <div class="step fade"><h3>Recibe</h3><p>Confirmamos disponibilidad, forma de pago y te lo hacemos llegar.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contacto">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="#inicio" class="brand"><svg class="brand-mark"><use href="#mark"/></svg><span class="brand-name">BELLA<small>ESSENCE</small></span></a>
+        <p style="margin-top:18px;max-width:320px;color:#bfb2a3;font-family:var(--serif);font-style:italic;font-size:1.15rem">Tu esencia es sentirte bella.</p>
+      </div>
+      <div>
+        <h4>Tienda</h4>
+        <ul id="footCats"></ul>
+      </div>
+      <div>
+        <h4>Contacto</h4>
+        <ul>
+          <li><a href="#" data-ig>Instagram · @<span id="igName"></span></a></li>
+          <li><a href="#" id="fbLink" target="_blank" rel="noopener">Facebook · Bella Essence</a></li>
+          <li id="waItem"><a href="#" id="waLink" target="_blank" rel="noopener">WhatsApp</a></li>
+          <li style="color:#bfb2a3">Pedidos por mensaje directo</li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">© <span id="yr"></span> Bella Essence · Guatemala</p>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" aria-label="Mi pedido">
+  <div class="drawer-head"><h3>Mi pedido</h3><button class="close" id="closeCart" aria-label="Cerrar">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="drawer-foot">
+    <div class="total"><span>Total</span><span id="total">Q.0.00</span></div>
+    <button class="btn btn-dark" id="sendIg">Enviar pedido por Instagram</button>
+    <button class="btn btn-line" id="sendWa">Enviar por WhatsApp</button>
+    <p class="note">Tu lista se copia automáticamente; solo pégala en el chat.</p>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS = {
+  makeup:{nombre:"Make up", fondo:"#ecd9cb"},
+  duos:  {nombre:"Dúos",    fondo:"#f1e2cc"},
+  cremas:{nombre:"Cremas",  fondo:"#f3ebe0"},
+  splash:{nombre:"Splashes",fondo:"#f2dcdc"},
+  bath:  {nombre:"Bath & Body",fondo:"#e4e7df"},
+};
+const $ = s => document.querySelector(s);
+const money = n => "Q." + n.toFixed(2);
+const igUrl = "https://ig.me/m/" + TIENDA.instagram;
+let filtro = "todos";
+let carrito = {};
+try { carrito = JSON.parse(localStorage.getItem("be-cart")) || {}; } catch(e) {}
+
+function visual(p){
+  if (p.foto) return `<img src="${p.foto}" alt="${p.nombre}" loading="lazy">`;
+  if (p.categoria === "makeup") {
+    const t = ["#e8c4b0","#c99a84","#a8705c","#f0d9c9","#b98c7a","#7d5446"];
+    return `<div class="bottle palette"><div class="body">${t.map(c=>`<i style="background:${c}"></i>`).join("")}</div></div>`;
+  }
+  const tipo = (p.categoria === "cremas") ? "jar" : "";
+  return `<div class="bottle ${tipo}"><div class="cap"></div><div class="body"><b>BELLA</b></div></div>`;
+}
+
+function renderCats(){
+  $("#cats").innerHTML = Object.entries(CATS).map(([k,c]) =>
+    `<div class="cat" data-k="${k}"><div class="cat-ring"><div style="background:${c.fondo}">${c.nombre.split(" ")[0]}</div></div><span>${c.nombre}</span></div>`).join("");
+  $("#footCats").innerHTML = Object.entries(CATS).map(([k,c]) => `<li><a href="#productos" data-k="${k}">${c.nombre}</a></li>`).join("");
+  document.querySelectorAll("[data-k]").forEach(el => el.onclick = () => { setFiltro(el.dataset.k); $("#filters").scrollIntoView({behavior:"smooth",block:"center"}); });
+}
+function renderFilters(){
+  const all = [["todos","Todos"], ...Object.entries(CATS).map(([k,c])=>[k,c.nombre])];
+  $("#filters").innerHTML = all.map(([k,n]) => `<button class="chip ${k===filtro?"on":""}" data-f="${k}">${n}</button>`).join("");
+  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => setFiltro(b.dataset.f));
+}
+function setFiltro(k){ filtro = k; renderFilters(); renderGrid(); }
+function renderGrid(){
+  const list = PRODUCTOS.map((p,i)=>({...p,i})).filter(p => filtro==="todos" || p.categoria===filtro);
+  $("#grid").innerHTML = list.map(p => `
+    <article class="card">
+      <div class="card-img" style="background:linear-gradient(160deg,#fff 0%,${p.tono} 100%)">
+        ${p.etiqueta ? `<span class="tag">${p.etiqueta}</span>` : ""}
+        ${visual(p)}
+      </div>
+      <div class="card-body">
+        <span class="card-cat">${CATS[p.categoria]?.nombre || ""}</span>
+        <h3>${p.nombre}</h3>
+        <div class="row"><span class="price">${money(p.precio)}</span>
+          <button class="add" data-add="${p.i}" aria-label="Agregar ${p.nombre}">+</button></div>
+      </div>
+    </article>`).join("");
+  document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+    add(+b.dataset.add, 1); b.classList.add("done"); b.textContent = "✓";
+    setTimeout(()=>{ b.classList.remove("done"); b.textContent = "+"; }, 900);
+  });
+}
+
+function save(){ try { localStorage.setItem("be-cart", JSON.stringify(carrito)); } catch(e) {} }
+function add(i, n){
+  carrito[i] = (carrito[i]||0) + n;
+  if (carrito[i] <= 0) delete carrito[i];
+  save(); renderCart();
+  if (n > 0) toast("Agregado a tu pedido");
+}
+function renderCart(){
+  const keys = Object.keys(carrito).filter(k => PRODUCTOS[k]);
+  const count = keys.reduce((s,k)=>s+carrito[k],0);
+  const total = keys.reduce((s,k)=>s+carrito[k]*PRODUCTOS[k].precio,0);
+  $("#cartCount").textContent = count; $("#cartCount").dataset.n = count;
+  $("#total").textContent = money(total);
+  $("#items").innerHTML = keys.length ? keys.map(k => { const p = PRODUCTOS[k]; return `
+    <div class="item">
+      <div class="sw" style="background:linear-gradient(160deg,#fff,${p.tono})"></div>
+      <div><h5>${p.nombre}</h5><small>${money(p.precio)}</small></div>
+      <div class="qty"><button data-q="${k}" data-d="-1" aria-label="Quitar uno">−</button><span>${carrito[k]}</span><button data-q="${k}" data-d="1" aria-label="Agregar uno">+</button></div>
+    </div>`; }).join("") : `<p class="empty">Tu pedido está vacío</p>`;
+  document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => add(+b.dataset.q, +b.dataset.d));
+}
+function pedidoTexto(){
+  const keys = Object.keys(carrito).filter(k => PRODUCTOS[k]);
+  let t = "¡Hola Bella Essence! ✨ Quiero hacer este pedido:\n\n";
+  let total = 0;
+  keys.forEach(k => { const p = PRODUCTOS[k]; total += p.precio*carrito[k]; t += `• ${carrito[k]} x ${p.nombre} — ${money(p.precio*carrito[k])}\n`; });
+  return t + `\nTotal: ${money(total)}`;
+}
+async function copiar(txt){ try { await navigator.clipboard.writeText(txt); return true; } catch(e) { return false; } }
+
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 2200); }
+const open = () => document.body.classList.add("cart-open");
+const close = () => document.body.classList.remove("cart-open");
+$("#openCart").onclick = open; $("#closeCart").onclick = close; $("#overlay").onclick = close;
+document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+$("#sendIg").onclick = async () => {
+  if (!Object.keys(carrito).length) return toast("Agrega productos primero");
+  const ok = await copiar(pedidoTexto());
+  toast(ok ? "Pedido copiado — pégalo en el chat" : "Abre el chat y escríbenos tu pedido");
+  setTimeout(()=>window.open(igUrl, "_blank"), 600);
+};
+$("#sendWa").onclick = () => {
+  if (!Object.keys(carrito).length) return toast("Agrega productos primero");
+  window.open(`https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(pedidoTexto())}`, "_blank");
+};
+if (!TIENDA.whatsapp) { $("#sendWa").remove(); $("#waItem").remove(); }
+else $("#waLink").href = "https://wa.me/" + TIENDA.whatsapp;
+
+document.querySelectorAll("[data-ig]").forEach(a => { a.href = igUrl; a.target = "_blank"; a.rel = "noopener"; });
+$("#igName").textContent = TIENDA.instagram;
+$("#fbLink").href = TIENDA.facebook;
+$("#yr").textContent = new Date().getFullYear();
+
+renderCats(); renderFilters(); renderGrid(); renderCart();
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12});
+document.querySelectorAll(".fade").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
